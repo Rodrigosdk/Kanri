@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Shared\Kanri.Exception\Kanri.Exception.csproj"/>
+    </ItemGroup>
+
+</Project>

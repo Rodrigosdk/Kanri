@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Backend/">
+    <Project Path="src/Backend/Kanri.Api/Kanri.Api.csproj" />
+    <Project Path="src/Backend/Kanri.Application/Kanri.Application.csproj" />
+    <Project Path="src/Backend/Kanri.Domain/Kanri.Domain.csproj" />
+    <Project Path="src/Backend/Kanri.Infrastructure/Kanri.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Kanri.Communication/Kanri.Communication.csproj" />
+    <Project Path="src/Shared/Kanri.Exception/Kanri.Exception.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/src/">
+    <Project Path="tests/src/CommonTestUtilities/CommonTestUtilities.csproj" />
+    <Project Path="tests/src/Kanri.Api.IntegrationTests/Kanri.Api.IntegrationTests.csproj" />
+    <Project Path="tests/src/Kanri.Application.Tests/Kanri.Application.Tests.csproj" />
+    <Project Path="tests/src/Kanri.Domain.Tests/Kanri.Domain.Tests.csproj" />
+    <Project Path="tests/src/Kanri.Infrastructure.Tests/Kanri.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

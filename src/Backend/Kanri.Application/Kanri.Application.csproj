@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <ProjectReference Include="..\Kanri.Domain\Kanri.Domain.csproj"/>
+        <ProjectReference Include="..\..\Shared\Kanri.Communication\Kanri.Communication.csproj"/>
+        <ProjectReference Include="..\..\Shared\Kanri.Exception\Kanri.Exception.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions"/>
+    </ItemGroup>
+
+</Project>

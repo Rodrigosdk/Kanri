@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Bogus"/>
+        <PackageReference Include="Moq"/>
+        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing"/>
+        <PackageReference Include="Testcontainers.PostgreSql"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\src\Backend\Kanri.Domain\Kanri.Domain.csproj"/>
+        <ProjectReference Include="..\..\..\src\Shared\Kanri.Communication\Kanri.Communication.csproj"/>
+        <ProjectReference Include="..\..\..\src\Backend\Kanri.Infrastructure\Kanri.Infrastructure.csproj"/>
+    </ItemGroup>
+
+</Project>

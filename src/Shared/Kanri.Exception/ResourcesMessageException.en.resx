@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="UNKNOWN_ERROR" xml:space="preserve">
+        <value>An unexpected error occurred. Please try again later.</value>
+    </data>
+    <data name="INVALID_EMAIL" xml:space="preserve">
+        <value>Invalid email.</value>
+    </data>
+    <data name="CONCURRENCY_CONFLICT" xml:space="preserve">
+        <value>The record was changed by another operation. Fetch it again and retry the request.</value>
+    </data>
+    <data name="INVALID_REQUEST" xml:space="preserve">
+        <value>The request is invalid. Check the format and the fields sent.</value>
+    </data>
+    <data name="INVALID_PAGE" xml:space="preserve">
+        <value>The page must be greater than or equal to 1.</value>
+    </data>
+    <data name="INVALID_PAGE_SIZE" xml:space="preserve">
+        <value>The page size must be between 1 and {0}.</value>
+    </data>
+    <data name="MISSING_CONNECTION_STRING" xml:space="preserve">
+        <value>ConnectionStrings:DbConnection is not configured. Provide it via User Secrets (dotnet user-secrets set "ConnectionStrings:DbConnection" "...") or the ConnectionStrings__DbConnection environment variable.</value>
+    </data>
+    <data name="USER_NAME_REQUIRED" xml:space="preserve">
+        <value>The user name is required.</value>
+    </data>
+    <data name="USER_NAME_TOO_LONG" xml:space="preserve">
+        <value>The user name must have at most {0} characters.</value>
+    </data>
+    <data name="USER_PASSWORD_REQUIRED" xml:space="preserve">
+        <value>The password is required.</value>
+    </data>
+    <data name="USER_PASSWORD_TOO_SHORT" xml:space="preserve">
+        <value>The password must have at least {0} characters.</value>
+    </data>
+    <data name="USER_ACTIVE_EMAIL_EXISTS" xml:space="preserve">
+        <value>An active user with this email already exists.</value>
+    </data>
+    <data name="USER_INVALID_CREDENTIALS" xml:space="preserve">
+        <value>Invalid email or password.</value>
+    </data>
+    <data name="INVALID_JWT_CONFIGURATION" xml:space="preserve">
+        <value>The Jwt section is invalid. Provide Jwt:Issuer, Jwt:Audience, Jwt:ExpirationMinutes greater than zero and Jwt:SigningKey with at least 32 bytes, via User Secrets (dotnet user-secrets set "Jwt:SigningKey" "...") or the Jwt__SigningKey environment variable.</value>
+    </data>
+    <data name="AUTHENTICATION_REQUIRED" xml:space="preserve">
+        <value>You must be authenticated to access this resource.</value>
+    </data>
+    <data name="USER_NOT_FOUND" xml:space="preserve">
+        <value>User not found.</value>
+    </data>
+</root>

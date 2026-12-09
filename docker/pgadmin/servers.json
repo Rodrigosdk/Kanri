@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Kanri (local)",
+      "Group": "Kanri",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "Kanri",
+      "Username": "admin",
+      "SSLMode": "prefer"
+    }
+  }
+}
