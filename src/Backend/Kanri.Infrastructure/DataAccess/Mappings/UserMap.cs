@@ -39,6 +39,7 @@ internal class UserMap : IEntityTypeConfiguration<User>
 
         builder.Property(user => user.Password)
             .HasColumnName("password")
+            .HasColumnType("text")
             .IsRequired();
 
         builder.Property(user => user.CreatedAt)
