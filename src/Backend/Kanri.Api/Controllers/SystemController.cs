@@ -1,10 +1,12 @@
 using Kanri.Api.Environment;
 using Kanri.Communication.Responses;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kanri.Api.Controllers;
 
 [ApiController]
+[AllowAnonymous]
 [Route("system")]
 public class SystemController : ControllerBase
 {
