@@ -1,15 +1,18 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Kanri.Api.Converters;
-using Kanri.Api.Errors;
 using Kanri.Api.Filters;
 using Kanri.Api.Logging;
 using Kanri.Api.Observability;
 using Kanri.Api.Security;
 using Kanri.Application;
-using Kanri.Infrastructure;
+using Kanri.Communication.Responses;
+using Kanri.Exception.Exception.Errors;
+using Kanri.Exception;
 using Kanri.Infrastructure.DataAccess.Migrations;
+using Kanri.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,13 +21,33 @@ builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 
 
 builder.AddObservability();
 builder.Services.AddRequestLogging();
-builder.Services.AddErrorHandling();
+builder.Services.AddProblemDetails();
 
-builder.Services.AddControllers(options => options.Filters.Add<ExceptionFilter>()).AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.Converters.Add(new StringConverter());
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-});
+builder.Services.AddControllers(options => options.Filters.Add<ExceptionFilter>())
+    // JSON malformado ou campo com tipo errado: o [ApiController] responde antes de chegar ao controller
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState.Values
+            .SelectMany(entry => entry.Errors)
+            .Select(error => error.ErrorMessage)
+            .Where(message => !string.IsNullOrWhiteSpace(message))
+            .Distinct()
+            .ToList();
+
+        var body = new ResponseErrorJson
+        {
+            Code = RequestErrors.RequestMalformed,
+            Errors = errors.Count > 0 ? errors : [ResourcesMessageException.INVALID_REQUEST],
+            TraceId = CorrelationId.Get(context.HttpContext)
+        };
+
+        return new BadRequestObjectResult(body);
+    })
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new StringConverter());
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecurityTransformer>();
@@ -59,7 +82,10 @@ var app = builder.Build();
 // para que o status final (inclusive 500) apareça no log e o X-Trace-Id vá em toda resposta
 app.UseCorrelationIdHeader();
 app.UseHttpLogging();
-app.UseErrorHandling();
+// Exceções fora dos controllers (middlewares) e status sem corpo (404 de rota, 405...).
+// As exceções dos controllers são tratadas pelo ExceptionFilter.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 app.UseRequestLocalization();
 

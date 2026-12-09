@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -43,8 +42,8 @@ public class ExceptionFilterTests(KanriApplicationFactory factory) : IClassFixtu
         logger.Collector.GetSnapshot().ShouldHaveSingleItem().Level.ShouldBe(LogLevel.Error);
     }
 
-    private ExceptionFilter CreateFilter(ILogger<ExceptionFilter> logger) =>
-        new(factory.Services.GetRequiredService<ProblemDetailsFactory>(), logger);
+    private static ExceptionFilter CreateFilter(ILogger<ExceptionFilter> logger) =>
+        new(logger);
 
     private ExceptionContext CreateContext(System.Exception exception, CancellationToken requestAborted)
     {

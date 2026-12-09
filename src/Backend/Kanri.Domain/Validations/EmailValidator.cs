@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Domain.Validations;
 
@@ -33,7 +34,7 @@ public static class EmailValidator
         var normalized = Normalize(email);
 
         return !IsValid(normalized)
-            ? throw new DomainRuleException(ResourcesMessageException.INVALID_EMAIL)
+            ? throw new DomainRuleException(ResourcesMessageException.INVALID_EMAIL, UserErrors.EmailInvalid)
             : normalized;
     }
 }

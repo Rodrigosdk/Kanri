@@ -1,14 +1,15 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Kanri.Api.Errors;
+using Microsoft.AspNetCore.Mvc;
 using Kanri.Api.Logging;
-using Kanri.Exception;
+using Kanri.Api.Observability;
+using Kanri.Communication.Responses;
+using Kanri.Exception.Exception.Errors;
 using Kanri.Exception.Exception;
+using Kanri.Exception;
 
 namespace Kanri.Api.Filters;
 
-public class ExceptionFilter(ProblemDetailsFactory problemDetailsFactory, ILogger<ExceptionFilter> logger)
+public class ExceptionFilter(ILogger<ExceptionFilter> logger)
     : IExceptionFilter
 {
     public const int StatusClientClosedRequest = 499;
@@ -18,10 +19,11 @@ public class ExceptionFilter(ProblemDetailsFactory problemDetailsFactory, ILogge
         switch (context.Exception)
         {
             case KanriException appException:
-                SetErrorResult(context, (int)appException.GetStatusCode(), appException.GetErrorMessages());
+                SetErrorResult(context, (int)appException.GetStatusCode(), appException.Code,
+                    appException.GetErrorMessages());
                 break;
             case BadHttpRequestException badHttpRequestException:
-                SetErrorResult(context, badHttpRequestException.StatusCode,
+                SetErrorResult(context, badHttpRequestException.StatusCode, RequestErrors.RequestMalformed,
                     [ResourcesMessageException.INVALID_REQUEST]);
                 break;
             case OperationCanceledException when context.HttpContext.RequestAborted.IsCancellationRequested:
@@ -32,21 +34,21 @@ public class ExceptionFilter(ProblemDetailsFactory problemDetailsFactory, ILogge
                 // Detalhes de erros inesperados ficam só no log, nunca na resposta
                 logger.UnhandledException(context.Exception, context.HttpContext.Request.Method,
                     context.HttpContext.Request.Path.Value);
-                SetErrorResult(context, StatusCodes.Status500InternalServerError,
+                SetErrorResult(context, StatusCodes.Status500InternalServerError, RequestErrors.ServerUnexpected,
                     [ResourcesMessageException.UNKNOWN_ERROR]);
                 break;
         }
     }
 
-    private void SetErrorResult(ExceptionContext context, int statusCode, List<string> errors)
+    private static void SetErrorResult(ExceptionContext context, int statusCode, string code, List<string> errors)
     {
-        var problem = problemDetailsFactory.CreateProblemDetails(context.HttpContext, statusCode);
-        problem.Extensions[ProblemDetailsSetup.ErrorsKey] = errors;
-
-        context.Result = new ObjectResult(problem)
+        var body = new ResponseErrorJson
         {
-            StatusCode = statusCode,
-            ContentTypes = { "application/problem+json" }
+            Code = code,
+            Errors = errors,
+            TraceId = CorrelationId.Get(context.HttpContext)
         };
+
+        context.Result = new ObjectResult(body) { StatusCode = statusCode };
     }
 }

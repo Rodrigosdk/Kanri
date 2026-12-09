@@ -3,6 +3,7 @@ using Kanri.Infrastructure.DataAccess.Mappings;
 using Kanri.Domain.Repositories;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Infrastructure.DataAccess;
 
@@ -17,7 +18,7 @@ internal class UnitOfWork(KanriDbContext dbContext) : IUnitOfWork
         catch (DbUpdateConcurrencyException)
         {
             // Outra operação alterou o registro depois que ele foi lido (versão diferente)
-            throw new ConflictException(ResourcesMessageException.CONCURRENCY_CONFLICT);
+            throw new ConflictException(ResourcesMessageException.CONCURRENCY_CONFLICT, RequestErrors.ConcurrencyConflict);
         }
         catch (DbUpdateException exception) when (IsUniqueViolation(exception, UserMap.ActiveEmailIndex))
         {

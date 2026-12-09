@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Kanri.Api.Errors;
+using Kanri.Api.Observability;
+using Kanri.Communication.Responses;
+using Kanri.Exception.Exception.Errors;
 using Kanri.Exception;
 using Kanri.Infrastructure.Configuration;
 
@@ -55,19 +56,13 @@ public static class AuthenticationSetup
         httpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
         httpContext.Response.Headers.WWWAuthenticate = JwtBearerDefaults.AuthenticationScheme;
 
-        var problemDetailsService = httpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
-        await problemDetailsService.WriteAsync(new ProblemDetailsContext
+        var body = new ResponseErrorJson
         {
-            HttpContext = httpContext,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = StatusCodes.Status401Unauthorized,
-                Extensions =
-                {
-                    [ProblemDetailsSetup.ErrorsKey] = new List<string>
-                        { ResourcesMessageException.AUTHENTICATION_REQUIRED }
-                }
-            }
-        });
+            Code = AuthErrors.AuthUnauthenticated,
+            Errors = [ResourcesMessageException.AUTHENTICATION_REQUIRED],
+            TraceId = CorrelationId.Get(httpContext)
+        };
+
+        await httpContext.Response.WriteAsJsonAsync(body);
     }
 }

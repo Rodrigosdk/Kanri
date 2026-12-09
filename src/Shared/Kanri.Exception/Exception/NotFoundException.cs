@@ -2,7 +2,7 @@ using System.Net;
 
 namespace Kanri.Exception.Exception;
 
-public class NotFoundException(string message) : KanriException(message)
+public class NotFoundException(string message, string code) : KanriException(message, code)
 {
     public override HttpStatusCode GetStatusCode()
     {

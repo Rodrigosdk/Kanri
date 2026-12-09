@@ -2,6 +2,7 @@ using Kanri.Domain.SeedWorks;
 using Kanri.Domain.Validations;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Domain.Entities;
 
@@ -47,12 +48,12 @@ public class User : Entity
     private static void Validate(string name, string email, string password)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new DomainRuleException(ResourcesMessageException.USER_NAME_REQUIRED);
+            throw new DomainRuleException(ResourcesMessageException.USER_NAME_REQUIRED, UserErrors.NameRequired);
         if (FieldLimits.Exceeds(name, FieldLimits.UserName))
-            throw new DomainRuleException(FieldLimits.UserNameTooLong);
+            throw new DomainRuleException(FieldLimits.UserNameTooLong, UserErrors.NameTooLong);
         if (!EmailValidator.IsValid(email))
-            throw new DomainRuleException(ResourcesMessageException.INVALID_EMAIL);
+            throw new DomainRuleException(ResourcesMessageException.INVALID_EMAIL, UserErrors.EmailInvalid);
         if (string.IsNullOrWhiteSpace(password))
-            throw new DomainRuleException(ResourcesMessageException.USER_PASSWORD_REQUIRED);
+            throw new DomainRuleException(ResourcesMessageException.USER_PASSWORD_REQUIRED, UserErrors.PasswordRequired);
     }
 }

@@ -8,6 +8,7 @@ using Kanri.Domain.Security.Tokens;
 using Kanri.Domain.Validations;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Application.Users.Login;
 
@@ -49,7 +50,7 @@ internal class LoginUseCase(
     private UnauthorizedException InvalidCredentials()
     {
         logger.UserLoginFailed();
-        return new UnauthorizedException(ResourcesMessageException.USER_INVALID_CREDENTIALS);
+        return new UnauthorizedException(ResourcesMessageException.USER_INVALID_CREDENTIALS, AuthErrors.AuthInvalidCredentials);
     }
 
     private static void Validate(RequestLoginJson request)
