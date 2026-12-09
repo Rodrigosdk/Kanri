@@ -14,7 +14,8 @@ public class ExceptionMessageTests
 
         var exception = new ErrorOnValidationException(errors);
 
-        exception.Message.ShouldBe($"{ResourcesMessageException.INVALID_REQUEST}; {ResourcesMessageException.INVALID_EMAIL}");
+        exception.Message.ShouldBe(
+            $"{ResourcesMessageException.INVALID_REQUEST}; {ResourcesMessageException.INVALID_EMAIL}");
         exception.GetErrorMessages().ShouldBe(errors);
     }
 

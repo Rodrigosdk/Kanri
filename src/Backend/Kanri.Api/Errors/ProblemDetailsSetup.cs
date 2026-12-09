@@ -23,7 +23,8 @@ public static class ProblemDetailsSetup
             // Erros gerados pelo próprio ASP.NET (404 de rota, 405, 415...) também trazem a lista "errors".
             // ValidationProblemDetails já serializa a própria propriedade "errors" e não pode recebê-la de novo.
             if (problem is not HttpValidationProblemDetails && !problem.Extensions.ContainsKey(ErrorsKey))
-                problem.Extensions[ErrorsKey] = new List<string> { problem.Detail ?? problem.Title ?? ResourcesMessageException.UNKNOWN_ERROR };
+                problem.Extensions[ErrorsKey] = new List<string>
+                    { problem.Detail ?? problem.Title ?? ResourcesMessageException.UNKNOWN_ERROR };
         });
 
         // Corpo malformado ou campo com tipo errado: o [ApiController] devolveria ValidationProblemDetails,

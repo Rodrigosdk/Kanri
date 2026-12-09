@@ -19,7 +19,8 @@ internal class RegisterUserUseCase(
     IUnitOfWork unitOfWork,
     ILogger<RegisterUserUseCase> logger) : IRegisterUserUseCase
 {
-    public async Task<ResponseRegisteredUserJson> ExecuteAsync(RequestUserJson request, CancellationToken cancellationToken = default)
+    public async Task<ResponseRegisteredUserJson> ExecuteAsync(RequestUserJson request,
+        CancellationToken cancellationToken = default)
     {
         Validate(request);
 
@@ -35,7 +36,7 @@ internal class RegisterUserUseCase(
         await unitOfWork.CommitAsync(cancellationToken);
         logger.UserRegistered(user.Id);
 
-        return new ResponseRegisteredUserJson { Nome = request.Nome};
+        return new ResponseRegisteredUserJson { Nome = request.Nome };
     }
 
     private static void Validate(RequestUserJson request)

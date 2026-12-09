@@ -63,7 +63,8 @@ public class RegisterUserTests(KanriApplicationFactory factory) : UsersTestBase(
         var original = RequestUserJsonBuilder.Build();
         var inactiveUserId = await RegisterAndDeactivate(original);
 
-        var response = await PostWithoutToken(RegisterUri, RequestUserJsonBuilder.Build(email: original.Email, password: original.Senha));
+        var response = await PostWithoutToken(RegisterUri,
+            RequestUserJsonBuilder.Build(email: original.Email, password: original.Senha));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
         var email = original.Email.ToLowerInvariant();

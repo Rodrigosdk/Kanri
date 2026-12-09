@@ -31,8 +31,8 @@ public static class DependencyInjectionExtension
         services.AddScoped<IUsersReadOnlyRepository, UsersRepository>();
         services.AddScoped<IUsersUpdateOnlyRepository, UsersRepository>();
     }
-    
-    private static void AddDatabase(IServiceCollection services,  IConfiguration configuration)
+
+    private static void AddDatabase(IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<DatabaseOptions>()
             .Bind(configuration.GetSection(DatabaseOptions.SectionName))
@@ -42,12 +42,12 @@ public static class DependencyInjectionExtension
 
         services.AddDbContext<KanriDbContext>((serviceProvider, config) =>
             config.UseDatabase(serviceProvider.GetRequiredService<IOptions<DatabaseOptions>>().Value.DbConnection));
-        
+
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddHealthChecks().AddDbContextCheck<KanriDbContext>("database");
     }
-    
+
     private static void AddSecurity(IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<IPasswordHashing, Argon2PasswordHasher>();

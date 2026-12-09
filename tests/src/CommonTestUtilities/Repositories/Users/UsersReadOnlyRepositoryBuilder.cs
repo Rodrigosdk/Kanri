@@ -15,13 +15,16 @@ public class UsersReadOnlyRepositoryBuilder
 
     public void GetByEmail(User user)
     {
-        _mock.Setup(repository => repository.GetByEmailAsync(user.Email, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _mock.Setup(repository => repository.GetByEmailAsync(user.Email, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
     }
 
     public void ExistActiveWithEmail()
     {
         _mock
-            .Setup(repository => repository.ExistActiveUserWithEmailAsync(It.IsAny<string>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.ExistActiveUserWithEmailAsync(It.IsAny<string>(), It.IsAny<Guid?>(),
+                    It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
     }
 

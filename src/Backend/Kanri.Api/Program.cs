@@ -44,7 +44,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     };
 
     options.DefaultRequestCulture = new RequestCulture("pt-BR");
-    
+
     options.SupportedCultures = supportedCultures;
     options.SupportedUICultures = supportedCultures;
 
@@ -88,8 +88,10 @@ app.Run();
 async Task ExecuteMigrationsAsync()
 {
     await using var scope = app.Services.CreateAsyncScope();
-    
+
     await DatabaseMigration.ExecuteMigrationsAsync(scope.ServiceProvider);
 }
 
-public partial class Program { }
+public partial class Program
+{
+}

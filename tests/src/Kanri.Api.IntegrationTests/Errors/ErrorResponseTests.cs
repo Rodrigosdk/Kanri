@@ -130,7 +130,8 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
     }
 
     private static List<string> Errors(JsonElement problem) =>
-        problem.GetProperty(ProblemDetailsSetup.ErrorsKey).EnumerateArray().Select(error => error.GetString()!).ToList();
+        problem.GetProperty(ProblemDetailsSetup.ErrorsKey).EnumerateArray().Select(error => error.GetString()!)
+            .ToList();
 
     private HttpClient CreateClientThrowing(System.Exception exception) =>
         factory

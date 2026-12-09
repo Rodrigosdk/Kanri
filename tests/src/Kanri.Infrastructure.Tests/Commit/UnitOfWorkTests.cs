@@ -78,7 +78,8 @@ public class UnitOfWorkTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         secondRequest.Users.Add(UserBuilder.Build(email: sharedEmail));
 
         await new UnitOfWork(firstRequest).CommitAsync();
-        var exception = await Should.ThrowAsync<ErrorOnValidationException>(() => new UnitOfWork(secondRequest).CommitAsync());
+        var exception =
+            await Should.ThrowAsync<ErrorOnValidationException>(() => new UnitOfWork(secondRequest).CommitAsync());
 
         exception.GetErrorMessages().ShouldBe([ResourcesMessageException.USER_ACTIVE_EMAIL_EXISTS]);
         await using var verificationContext = fixture.CreateDbContext();

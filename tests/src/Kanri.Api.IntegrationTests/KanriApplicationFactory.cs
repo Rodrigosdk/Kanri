@@ -33,7 +33,8 @@ public class KanriApplicationFactory : WebApplicationFactory<Program>, IAsyncLif
 
     public string CreateAccessToken(Guid? userId = null, DateTimeOffset? issuedAt = null)
     {
-        return new JwtAccessTokenGenerator(Options.Create(Jwt), TimeProviderBuilder.Build(issuedAt ?? Clock.GetUtcNow())).Generate(userId ?? Guid.NewGuid()).Token;
+        return new JwtAccessTokenGenerator(Options.Create(Jwt),
+            TimeProviderBuilder.Build(issuedAt ?? Clock.GetUtcNow())).Generate(userId ?? Guid.NewGuid()).Token;
     }
 
     public HttpClient Authorize(HttpClient client)

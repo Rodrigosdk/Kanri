@@ -25,10 +25,7 @@ namespace Kanri.Infrastructure.DataAccess.Migrations
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     updated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_users", x => x.id);
-                });
+                constraints: table => { table.PrimaryKey("PK_users", x => x.id); });
 
             migrationBuilder.CreateIndex(
                 name: "IX_users_email_active",

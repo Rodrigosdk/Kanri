@@ -125,7 +125,8 @@ public class UsersRepositoryTests(DatabaseFixture fixture) : UsersRepositoryTest
         await CreateRepository(secondRequest).AddAsync(second);
 
         await new UnitOfWork(firstRequest).CommitAsync();
-        var exception = await Should.ThrowAsync<ErrorOnValidationException>(() => new UnitOfWork(secondRequest).CommitAsync());
+        var exception =
+            await Should.ThrowAsync<ErrorOnValidationException>(() => new UnitOfWork(secondRequest).CommitAsync());
 
         exception.GetErrorMessages().ShouldBe([ResourcesMessageException.USER_ACTIVE_EMAIL_EXISTS]);
         await using var verificationContext = Fixture.CreateDbContext();

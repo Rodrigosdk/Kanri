@@ -19,7 +19,8 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
     {
         var (userId, registration) = await RegisterUser();
 
-        var response = await PostWithoutToken(LoginUri, RequestLoginJsonBuilder.Build(registration.Email, registration.Senha));
+        var response = await PostWithoutToken(LoginUri,
+            RequestLoginJsonBuilder.Build(registration.Email, registration.Senha));
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var login = await response.Content.ReadFromJsonAsync<ResponseLoginJson>(TestJson.Options);
@@ -66,7 +67,8 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
         user.Deactivate();
         await DbContext.SaveChangesAsync();
 
-        var response = await PostWithoutToken(LoginUri, RequestLoginJsonBuilder.Build(registration.Email, registration.Senha));
+        var response = await PostWithoutToken(LoginUri,
+            RequestLoginJsonBuilder.Build(registration.Email, registration.Senha));
 
         await ShouldBeInvalidCredentials(response);
     }

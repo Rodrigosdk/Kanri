@@ -38,7 +38,8 @@ public class LoginUseCaseTests
         var password = PasswordGenerator.Generate();
         var useCase = CreateUseCase(user, password);
 
-        var result = await useCase.ExecuteAsync(RequestLoginJsonBuilder.Build($"  {user.Email.ToUpperInvariant()} ", password));
+        var result =
+            await useCase.ExecuteAsync(RequestLoginJsonBuilder.Build($"  {user.Email.ToUpperInvariant()} ", password));
 
         result.Token.ShouldBe(AccessTokenGeneratorBuilder.TokenFor(user.Id));
     }
@@ -65,7 +66,8 @@ public class LoginUseCaseTests
     {
         var useCase = CreateUseCase();
 
-        var exception = await useCase.ExecuteAsync(RequestLoginJsonBuilder.Build(email: " ", password: "")).ShouldThrowAsync<ErrorOnValidationException>();
+        var exception = await useCase.ExecuteAsync(RequestLoginJsonBuilder.Build(email: " ", password: ""))
+            .ShouldThrowAsync<ErrorOnValidationException>();
         exception.GetErrorMessages().ShouldSatisfyAllConditions(errorMessage =>
         {
             errorMessage.Count.ShouldBe(2);

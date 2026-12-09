@@ -10,12 +10,14 @@ public class UsersUpdateOnlyRepositoryBuilder
 
     public void GetByIdForUpdate(User user)
     {
-        _mock.Setup(repository => repository.GetByIdForUpdateAsync(user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _mock.Setup(repository => repository.GetByIdForUpdateAsync(user.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
     }
 
     public void GetByIdIncludingInactive(User user)
     {
-        _mock.Setup(repository => repository.GetByIdIncludingInactiveAsync(user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _mock.Setup(repository => repository.GetByIdIncludingInactiveAsync(user.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
     }
 
     public IUsersUpdateOnlyRepository Build() => _mock.Object;

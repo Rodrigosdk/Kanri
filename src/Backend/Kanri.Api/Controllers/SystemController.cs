@@ -6,12 +6,12 @@ namespace Kanri.Api.Controllers;
 
 [ApiController]
 [Route("system")]
-public class InformationController : ControllerBase
+public class SystemController : ControllerBase
 {
     [HttpGet("info")]
-    public ActionResult<InformationSystemJson> Info([FromServices] IHostEnvironment env)
+    public ActionResult<ResponseSystemInfoJson> Info([FromServices] IHostEnvironment env)
     {
-        return Ok(new InformationSystemJson()
+        return Ok(new ResponseSystemInfoJson()
             {
                 Name = env.ApplicationName,
                 InformationalVersion = env.GetApplicationVersion(),

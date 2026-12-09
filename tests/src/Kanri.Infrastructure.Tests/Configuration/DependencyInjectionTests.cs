@@ -14,17 +14,19 @@ public class DependencyInjectionTests
 {
     private const string ValidConnectionString = "Server=localhost;Database=Kanri";
 
-    [Theory(DisplayName = nameof(Deve_FalharNaInicializacaoComMensagemExplicativa_Quando_ConnectionStringNaoForConfigurada))]
+    [Theory(DisplayName =
+        nameof(Deve_FalharNaInicializacaoComMensagemExplicativa_Quando_ConnectionStringNaoForConfigurada))]
     [Trait("Infrastructure", "Configuração - Connection string")]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Deve_FalharNaInicializacaoComMensagemExplicativa_Quando_ConnectionStringNaoForConfigurada(string? connectionString)
+    public void Deve_FalharNaInicializacaoComMensagemExplicativa_Quando_ConnectionStringNaoForConfigurada(
+        string? connectionString)
     {
         using var provider = BuildProvider(connectionString);
 
-        var exception = Should.Throw<OptionsValidationException>(
-            () => provider.GetRequiredService<IStartupValidator>().Validate());
+        var exception =
+            Should.Throw<OptionsValidationException>(() => provider.GetRequiredService<IStartupValidator>().Validate());
 
         exception.Message.ShouldContain("ConnectionStrings:DbConnection");
         exception.Message.ShouldContain("ConnectionStrings__DbConnection");
@@ -37,8 +39,8 @@ public class DependencyInjectionTests
         using var provider = BuildProvider(null);
         using var scope = provider.CreateScope();
 
-        var exception = Should.Throw<OptionsValidationException>(
-            () => scope.ServiceProvider.GetRequiredService<KanriDbContext>());
+        var exception =
+            Should.Throw<OptionsValidationException>(() => scope.ServiceProvider.GetRequiredService<KanriDbContext>());
 
         exception.Message.ShouldContain("ConnectionStrings__DbConnection");
     }
@@ -57,7 +59,8 @@ public class DependencyInjectionTests
     public void Deve_ManterOTimeProviderRegistrado_Quando_ForSubstituidoAntesDaInfraestrutura()
     {
         var timeProvider = new FakeTimeProvider(new DateTimeOffset(2026, 3, 11, 1, 0, 0, TimeSpan.Zero));
-        using var provider = BuildProvider(ValidConnectionString, configureServices: services => services.AddSingleton<TimeProvider>(timeProvider));
+        using var provider = BuildProvider(ValidConnectionString,
+            configureServices: services => services.AddSingleton<TimeProvider>(timeProvider));
 
         provider.GetRequiredService<TimeProvider>().ShouldBeSameAs(timeProvider);
     }
@@ -80,8 +83,8 @@ public class DependencyInjectionTests
     {
         using var provider = BuildProvider(ValidConnectionString, jwtOptions: JwtOptionsBuilder.Build(signingKey));
 
-        var exception = Should.Throw<OptionsValidationException>(
-            () => provider.GetRequiredService<IStartupValidator>().Validate());
+        var exception =
+            Should.Throw<OptionsValidationException>(() => provider.GetRequiredService<IStartupValidator>().Validate());
 
         exception.Message.ShouldContain("Jwt__SigningKey");
     }

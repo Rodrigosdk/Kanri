@@ -16,5 +16,6 @@ public static class FieldLimits
         string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.USER_NAME_TOO_LONG, UserName);
 
     public static string UserPasswordTooShort =>
-        string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.USER_PASSWORD_TOO_SHORT, UserPasswordMinLength);
+        string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.USER_PASSWORD_TOO_SHORT,
+            UserPasswordMinLength);
 }

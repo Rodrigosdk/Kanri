@@ -23,7 +23,8 @@ public class ExceptionFilterTests(KanriApplicationFactory factory) : IClassFixtu
 
         CreateFilter(logger).OnException(context);
 
-        context.Result.ShouldBeOfType<StatusCodeResult>().StatusCode.ShouldBe(ExceptionFilter.StatusClientClosedRequest);
+        context.Result.ShouldBeOfType<StatusCodeResult>().StatusCode
+            .ShouldBe(ExceptionFilter.StatusClientClosedRequest);
         var record = logger.Collector.GetSnapshot().ShouldHaveSingleItem();
         record.Level.ShouldBe(LogLevel.Information);
         record.Id.Id.ShouldBe(9002);
@@ -47,7 +48,8 @@ public class ExceptionFilterTests(KanriApplicationFactory factory) : IClassFixtu
 
     private ExceptionContext CreateContext(System.Exception exception, CancellationToken requestAborted)
     {
-        var httpContext = new DefaultHttpContext { RequestAborted = requestAborted, RequestServices = factory.Services };
+        var httpContext = new DefaultHttpContext
+            { RequestAborted = requestAborted, RequestServices = factory.Services };
         var actionContext = new ActionContext(httpContext, new RouteData(), new ActionDescriptor());
         return new ExceptionContext(actionContext, []) { Exception = exception };
     }

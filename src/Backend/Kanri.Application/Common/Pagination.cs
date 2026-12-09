@@ -16,7 +16,8 @@ internal static class Pagination
             errors.Add(ResourcesMessageException.INVALID_PAGE);
 
         if (request.TamanhoPagina is < 1 or > RequestPaginationJson.MaxPageSize)
-            errors.Add(string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.INVALID_PAGE_SIZE, RequestPaginationJson.MaxPageSize));
+            errors.Add(string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.INVALID_PAGE_SIZE,
+                RequestPaginationJson.MaxPageSize));
 
         return errors;
     }

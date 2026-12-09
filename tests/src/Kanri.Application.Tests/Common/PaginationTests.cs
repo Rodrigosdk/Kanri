@@ -12,7 +12,8 @@ public class PaginationTests
     [Trait("Application", "Paginação - Validação")]
     public void Deve_NaoRetornarErros_Quando_PaginacaoForValida()
     {
-        var errors = Pagination.Validate(new RequestPaginationJson { Pagina = 1, TamanhoPagina = RequestPaginationJson.MaxPageSize });
+        var errors = Pagination.Validate(new RequestPaginationJson
+            { Pagina = 1, TamanhoPagina = RequestPaginationJson.MaxPageSize });
 
         errors.ShouldBeEmpty();
     }
@@ -36,7 +37,8 @@ public class PaginationTests
     {
         var errors = Pagination.Validate(new RequestPaginationJson { TamanhoPagina = pageSize });
 
-        errors.ShouldHaveSingleItem().ShouldContain(RequestPaginationJson.MaxPageSize.ToString(System.Globalization.CultureInfo.CurrentCulture));
+        errors.ShouldHaveSingleItem()
+            .ShouldContain(RequestPaginationJson.MaxPageSize.ToString(System.Globalization.CultureInfo.CurrentCulture));
     }
 
     [Fact(DisplayName = nameof(Deve_CalcularTotalDePaginas_Quando_ConverterParaResposta))]

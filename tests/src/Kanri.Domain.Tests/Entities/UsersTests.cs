@@ -79,7 +79,8 @@ public class UsersTests
     [InlineData("", "jane.doe@example.com", "novo-hash-da-senha")]
     [InlineData("Jane Doe", "invalido", "novo-hash-da-senha")]
     [InlineData("Jane Doe", "jane.doe@example.com", "")]
-    public void Deve_LancarExcecaoSemAlterar_Quando_AtualizarComDadosInvalidos(string name, string email, string password)
+    public void Deve_LancarExcecaoSemAlterar_Quando_AtualizarComDadosInvalidos(string name, string email,
+        string password)
     {
         var user = UserBuilder.Build();
         var originalName = user.Name;

@@ -62,7 +62,11 @@ public static class AuthenticationSetup
             ProblemDetails = new ProblemDetails
             {
                 Status = StatusCodes.Status401Unauthorized,
-                Extensions = { [ProblemDetailsSetup.ErrorsKey] = new List<string> { ResourcesMessageException.AUTHENTICATION_REQUIRED } }
+                Extensions =
+                {
+                    [ProblemDetailsSetup.ErrorsKey] = new List<string>
+                        { ResourcesMessageException.AUTHENTICATION_REQUIRED }
+                }
             }
         });
     }

@@ -27,6 +27,7 @@ public class FieldLimitsTests
     [Trait("Domain", "FieldLimits - Mensagens")]
     public void Deve_InformarOLimiteNaMensagem_Quando_NomeDoUsuarioForLongoDemais()
     {
-        FieldLimits.UserNameTooLong.ShouldContain(FieldLimits.UserName.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        FieldLimits.UserNameTooLong.ShouldContain(
+            FieldLimits.UserName.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 }

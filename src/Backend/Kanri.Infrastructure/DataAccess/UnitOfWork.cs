@@ -27,6 +27,9 @@ internal class UnitOfWork(KanriDbContext dbContext) : IUnitOfWork
     }
 
     private static bool IsUniqueViolation(DbUpdateException exception, string indexName) =>
-        exception.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation } postgresException &&
+        exception.InnerException is Npgsql.PostgresException
+        {
+            SqlState: Npgsql.PostgresErrorCodes.UniqueViolation
+        } postgresException &&
         postgresException.ConstraintName == indexName;
 }

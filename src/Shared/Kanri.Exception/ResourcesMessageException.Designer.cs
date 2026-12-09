@@ -7,137 +7,127 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Kanri.Exception {
+namespace Kanri.Exception
+{
     using System;
-    
-    
+
+
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
     [System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class ResourcesMessageException {
-        
+    public class ResourcesMessageException
+    {
         private static System.Resources.ResourceManager resourceMan;
-        
+
         private static System.Globalization.CultureInfo resourceCulture;
-        
-        [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal ResourcesMessageException() {
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance",
+            "CA1811:AvoidUncalledPrivateCode")]
+        internal ResourcesMessageException()
+        {
         }
-        
+
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static System.Resources.ResourceManager ResourceManager {
-            get {
-                if (object.Equals(null, resourceMan)) {
-                    System.Resources.ResourceManager temp = new System.Resources.ResourceManager("Kanri.Exception.ResourcesMessageException", typeof(ResourcesMessageException).Assembly);
+        public static System.Resources.ResourceManager ResourceManager
+        {
+            get
+            {
+                if (object.Equals(null, resourceMan))
+                {
+                    System.Resources.ResourceManager temp = new System.Resources.ResourceManager(
+                        "Kanri.Exception.ResourcesMessageException", typeof(ResourcesMessageException).Assembly);
                     resourceMan = temp;
                 }
+
                 return resourceMan;
             }
         }
-        
+
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static System.Globalization.CultureInfo Culture {
-            get {
-                return resourceCulture;
-            }
-            set {
-                resourceCulture = value;
-            }
+        public static System.Globalization.CultureInfo Culture
+        {
+            get { return resourceCulture; }
+            set { resourceCulture = value; }
         }
 
-        public static string UNKNOWN_ERROR {
-            get {
-                return ResourceManager.GetString("UNKNOWN_ERROR", resourceCulture);
-            }
+        public static string UNKNOWN_ERROR
+        {
+            get { return ResourceManager.GetString("UNKNOWN_ERROR", resourceCulture); }
         }
 
-        public static string INVALID_EMAIL {
-            get {
-                return ResourceManager.GetString("INVALID_EMAIL", resourceCulture);
-            }
+        public static string INVALID_EMAIL
+        {
+            get { return ResourceManager.GetString("INVALID_EMAIL", resourceCulture); }
         }
 
-        public static string CONCURRENCY_CONFLICT {
-            get {
-                return ResourceManager.GetString("CONCURRENCY_CONFLICT", resourceCulture);
-            }
+        public static string CONCURRENCY_CONFLICT
+        {
+            get { return ResourceManager.GetString("CONCURRENCY_CONFLICT", resourceCulture); }
         }
 
-        public static string INVALID_REQUEST {
-            get {
-                return ResourceManager.GetString("INVALID_REQUEST", resourceCulture);
-            }
+        public static string INVALID_REQUEST
+        {
+            get { return ResourceManager.GetString("INVALID_REQUEST", resourceCulture); }
         }
 
-        public static string INVALID_PAGE {
-            get {
-                return ResourceManager.GetString("INVALID_PAGE", resourceCulture);
-            }
+        public static string INVALID_PAGE
+        {
+            get { return ResourceManager.GetString("INVALID_PAGE", resourceCulture); }
         }
 
-        public static string INVALID_PAGE_SIZE {
-            get {
-                return ResourceManager.GetString("INVALID_PAGE_SIZE", resourceCulture);
-            }
+        public static string INVALID_PAGE_SIZE
+        {
+            get { return ResourceManager.GetString("INVALID_PAGE_SIZE", resourceCulture); }
         }
 
-        public static string MISSING_CONNECTION_STRING {
-            get {
-                return ResourceManager.GetString("MISSING_CONNECTION_STRING", resourceCulture);
-            }
-        }
-        public static string USER_NAME_REQUIRED {
-            get {
-                return ResourceManager.GetString("USER_NAME_REQUIRED", resourceCulture);
-            }
+        public static string MISSING_CONNECTION_STRING
+        {
+            get { return ResourceManager.GetString("MISSING_CONNECTION_STRING", resourceCulture); }
         }
 
-        public static string USER_NAME_TOO_LONG {
-            get {
-                return ResourceManager.GetString("USER_NAME_TOO_LONG", resourceCulture);
-            }
+        public static string USER_NAME_REQUIRED
+        {
+            get { return ResourceManager.GetString("USER_NAME_REQUIRED", resourceCulture); }
         }
 
-        public static string USER_PASSWORD_REQUIRED {
-            get {
-                return ResourceManager.GetString("USER_PASSWORD_REQUIRED", resourceCulture);
-            }
+        public static string USER_NAME_TOO_LONG
+        {
+            get { return ResourceManager.GetString("USER_NAME_TOO_LONG", resourceCulture); }
         }
 
-        public static string USER_PASSWORD_TOO_SHORT {
-            get {
-                return ResourceManager.GetString("USER_PASSWORD_TOO_SHORT", resourceCulture);
-            }
+        public static string USER_PASSWORD_REQUIRED
+        {
+            get { return ResourceManager.GetString("USER_PASSWORD_REQUIRED", resourceCulture); }
         }
 
-        public static string USER_ACTIVE_EMAIL_EXISTS {
-            get {
-                return ResourceManager.GetString("USER_ACTIVE_EMAIL_EXISTS", resourceCulture);
-            }
+        public static string USER_PASSWORD_TOO_SHORT
+        {
+            get { return ResourceManager.GetString("USER_PASSWORD_TOO_SHORT", resourceCulture); }
         }
 
-        public static string USER_INVALID_CREDENTIALS {
-            get {
-                return ResourceManager.GetString("USER_INVALID_CREDENTIALS", resourceCulture);
-            }
+        public static string USER_ACTIVE_EMAIL_EXISTS
+        {
+            get { return ResourceManager.GetString("USER_ACTIVE_EMAIL_EXISTS", resourceCulture); }
         }
 
-        public static string INVALID_JWT_CONFIGURATION {
-            get {
-                return ResourceManager.GetString("INVALID_JWT_CONFIGURATION", resourceCulture);
-            }
+        public static string USER_INVALID_CREDENTIALS
+        {
+            get { return ResourceManager.GetString("USER_INVALID_CREDENTIALS", resourceCulture); }
         }
 
-        public static string AUTHENTICATION_REQUIRED {
-            get {
-                return ResourceManager.GetString("AUTHENTICATION_REQUIRED", resourceCulture);
-            }
+        public static string INVALID_JWT_CONFIGURATION
+        {
+            get { return ResourceManager.GetString("INVALID_JWT_CONFIGURATION", resourceCulture); }
         }
 
-        public static string USER_NOT_FOUND {
-            get {
-                return ResourceManager.GetString("USER_NOT_FOUND", resourceCulture);
-            }
+        public static string AUTHENTICATION_REQUIRED
+        {
+            get { return ResourceManager.GetString("AUTHENTICATION_REQUIRED", resourceCulture); }
+        }
+
+        public static string USER_NOT_FOUND
+        {
+            get { return ResourceManager.GetString("USER_NOT_FOUND", resourceCulture); }
         }
     }
 }

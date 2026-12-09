@@ -11,7 +11,8 @@ public class LocalizationTests(KanriApplicationFactory factory) : IClassFixture<
     [InlineData("en", "Invalid email.")]
     [InlineData("en-US", "Invalid email.")]
     [InlineData("pt-BR", "E-mail inválido.")]
-    public async Task Deve_ResponderNoIdiomaPedido_Quando_AcceptLanguageForSuportado(string language, string expectedMessage)
+    public async Task Deve_ResponderNoIdiomaPedido_Quando_AcceptLanguageForSuportado(string language,
+        string expectedMessage)
     {
         var body = await SendInvalidRequest(language);
 

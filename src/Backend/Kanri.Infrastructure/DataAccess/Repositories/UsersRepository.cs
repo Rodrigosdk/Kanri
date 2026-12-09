@@ -26,7 +26,8 @@ internal sealed class UsersRepository(KanriDbContext dbContext) :
         return dbContext.Users.AsNoTracking().FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
     }
 
-    public Task<bool> ExistActiveUserWithEmailAsync(string email, Guid? exceptUserId = null, CancellationToken cancellationToken = default)
+    public Task<bool> ExistActiveUserWithEmailAsync(string email, Guid? exceptUserId = null,
+        CancellationToken cancellationToken = default)
     {
         return dbContext.Users.AnyAsync(user =>
             user.Email == email &&

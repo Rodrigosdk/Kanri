@@ -7,7 +7,8 @@ using Kanri.Infrastructure.Configuration;
 
 namespace Kanri.Infrastructure.Security.Tokens;
 
-internal sealed class JwtAccessTokenGenerator(IOptions<JwtOptions> options, TimeProvider timeProvider) : IAccessTokenGenerator
+internal sealed class JwtAccessTokenGenerator(IOptions<JwtOptions> options, TimeProvider timeProvider)
+    : IAccessTokenGenerator
 {
     private readonly JsonWebTokenHandler _handler = new();
 

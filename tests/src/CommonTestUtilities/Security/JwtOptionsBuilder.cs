@@ -23,6 +23,7 @@ public static class JwtOptionsBuilder
         [$"{JwtOptions.SectionName}:{nameof(JwtOptions.Issuer)}"] = options.Issuer,
         [$"{JwtOptions.SectionName}:{nameof(JwtOptions.Audience)}"] = options.Audience,
         [$"{JwtOptions.SectionName}:{nameof(JwtOptions.SigningKey)}"] = options.SigningKey,
-        [$"{JwtOptions.SectionName}:{nameof(JwtOptions.ExpirationMinutes)}"] = options.ExpirationMinutes.ToString(CultureInfo.InvariantCulture)
+        [$"{JwtOptions.SectionName}:{nameof(JwtOptions.ExpirationMinutes)}"] =
+            options.ExpirationMinutes.ToString(CultureInfo.InvariantCulture)
     };
 }

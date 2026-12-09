@@ -17,11 +17,13 @@ internal class LoginUseCase(
     IAccessTokenGenerator accessTokenGenerator,
     ILogger<LoginUseCase> logger) : ILoginUseCase
 {
-    public async Task<ResponseLoginJson> ExecuteAsync(RequestLoginJson request, CancellationToken cancellationToken = default)
+    public async Task<ResponseLoginJson> ExecuteAsync(RequestLoginJson request,
+        CancellationToken cancellationToken = default)
     {
         Validate(request);
 
-        var user = await usersReadOnlyRepository.GetByEmailAsync(EmailValidator.Normalize(request.Email), cancellationToken);
+        var user = await usersReadOnlyRepository.GetByEmailAsync(EmailValidator.Normalize(request.Email),
+            cancellationToken);
         if (user is null)
         {
             passwordHashing.HashPassword(request.Senha);

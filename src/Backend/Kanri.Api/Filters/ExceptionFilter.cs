@@ -8,7 +8,8 @@ using Kanri.Exception.Exception;
 
 namespace Kanri.Api.Filters;
 
-public class ExceptionFilter(ProblemDetailsFactory problemDetailsFactory, ILogger<ExceptionFilter> logger) : IExceptionFilter
+public class ExceptionFilter(ProblemDetailsFactory problemDetailsFactory, ILogger<ExceptionFilter> logger)
+    : IExceptionFilter
 {
     public const int StatusClientClosedRequest = 499;
 
@@ -20,7 +21,8 @@ public class ExceptionFilter(ProblemDetailsFactory problemDetailsFactory, ILogge
                 SetErrorResult(context, (int)appException.GetStatusCode(), appException.GetErrorMessages());
                 break;
             case BadHttpRequestException badHttpRequestException:
-                SetErrorResult(context, badHttpRequestException.StatusCode, [ResourcesMessageException.INVALID_REQUEST]);
+                SetErrorResult(context, badHttpRequestException.StatusCode,
+                    [ResourcesMessageException.INVALID_REQUEST]);
                 break;
             case OperationCanceledException when context.HttpContext.RequestAborted.IsCancellationRequested:
                 logger.RequestCancelled(context.HttpContext.Request.Method, context.HttpContext.Request.Path.Value);
@@ -28,8 +30,10 @@ public class ExceptionFilter(ProblemDetailsFactory problemDetailsFactory, ILogge
                 break;
             default:
                 // Detalhes de erros inesperados ficam só no log, nunca na resposta
-                logger.UnhandledException(context.Exception, context.HttpContext.Request.Method, context.HttpContext.Request.Path.Value);
-                SetErrorResult(context, StatusCodes.Status500InternalServerError, [ResourcesMessageException.UNKNOWN_ERROR]);
+                logger.UnhandledException(context.Exception, context.HttpContext.Request.Method,
+                    context.HttpContext.Request.Path.Value);
+                SetErrorResult(context, StatusCodes.Status500InternalServerError,
+                    [ResourcesMessageException.UNKNOWN_ERROR]);
                 break;
         }
     }

@@ -6,4 +6,3 @@ public class ResponseRegisteredUserJson
 
     public ResponseTokenJson Tokens { get; set; } = new();
 }
-

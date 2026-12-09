@@ -25,7 +25,8 @@ public class TestController : ControllerBase
     public IActionResult Validation() => throw new ErrorOnValidationException(
     [
         ResourcesMessageException.INVALID_EMAIL,
-        string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.INVALID_PAGE_SIZE, RequestPaginationJson.MaxPageSize)
+        string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.INVALID_PAGE_SIZE,
+            RequestPaginationJson.MaxPageSize)
     ]);
 
     [HttpPost("corpo")]
