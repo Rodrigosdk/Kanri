@@ -7,9 +7,9 @@ namespace Kanri.Domain.Entities;
 
 public class User : Entity
 {
-    public string Name { get; private set; } = string.Empty;
-    public string Email { get; private set; } = string.Empty;
-    public string Password { get; private set; } = string.Empty;
+    public string Name { get; private set; }
+    public string Email { get; private set; }
+    public string Password { get; private set; }
     public bool Active { get; private set; } = true;
     public DateTime? DeactivatedAt { get; private set; }
 
