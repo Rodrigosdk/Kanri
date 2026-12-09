@@ -16,6 +16,16 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  
+  redis:
+    image: redis:7-alpine
+    ports: [ "6379:6379" ]
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      retries: 10
+    volumes:
+      - redis_data:/data
 
   api:
     build:
@@ -24,12 +34,16 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DbConnection: Host=db;Port=5432;Database=Kanri;Username=admin;Password=${DB_PASSWORD:-kanri-local}
+      ConnectionStrings__Redis: redis:6379
       Jwt__SigningKey: ${JWT_SIGNING_KEY:-kanri-local-jwt-signing-key-change-me}
     ports:
       - "8080:8080"
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   kanri-data:
+  redis_data:
