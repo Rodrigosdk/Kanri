@@ -39,11 +39,44 @@ public class LocalizationTests(KanriApplicationFactory factory) : IClassFixture<
         body.ShouldContain("The page size must be between 1 and 100.");
     }
 
-    private async Task<string> SendInvalidRequest(string? language)
+    [Theory(DisplayName = nameof(Deve_InformarOIdiomaDaResposta_Quando_HouverErro))]
+    [Trait("Integration", "Localização")]
+    [InlineData("en-US", "en")]
+    [InlineData("fr", "pt-BR")]
+    [InlineData(null, "pt-BR")]
+    public async Task Deve_InformarOIdiomaDaResposta_Quando_HouverErro(string? language, string expectedLanguage)
     {
-        using var client = factory.CreateClient();
+        using var client = CreateClient(language);
+
+        var response = await client.GetAsync(TestController.ValidationUri);
+
+        response.Content.Headers.ContentLanguage.ShouldBe([expectedLanguage]);
+    }
+
+    [Fact(DisplayName = nameof(Deve_TraduzirErroForaDosControllers_Quando_AcceptLanguageForIngles))]
+    [Trait("Integration", "Localização")]
+    public async Task Deve_TraduzirErroForaDosControllers_Quando_AcceptLanguageForIngles()
+    {
+        using var client = CreateClient("en");
+
+        var response = await client.GetAsync("/api/v1/nao-existe");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await response.Content.ReadAsStringAsync()).ShouldContain("Resource not found.");
+    }
+
+    private HttpClient CreateClient(string? language)
+    {
+        var client = factory.CreateClient();
         if (language is not null)
             client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
+
+        return client;
+    }
+
+    private async Task<string> SendInvalidRequest(string? language)
+    {
+        using var client = CreateClient(language);
 
         var response = await client.GetAsync(TestController.ValidationUri);
 

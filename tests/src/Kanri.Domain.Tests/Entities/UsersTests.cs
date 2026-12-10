@@ -28,7 +28,7 @@ public class UsersTests
     }
 
     [Theory(DisplayName = nameof(Deve_LancarExcecao_Quando_NomeForVazio))]
-    [Trait("Domain", "Users - Nome")]
+    [Trait("Domain", "Users - Name")]
     [InlineData("")]
     [InlineData("   ")]
     public void Deve_LancarExcecao_Quando_NomeForVazio(string name)
@@ -39,7 +39,7 @@ public class UsersTests
     }
 
     [Fact(DisplayName = nameof(Deve_LancarExcecao_Quando_NomeExcederOLimite))]
-    [Trait("Domain", "Users - Nome")]
+    [Trait("Domain", "Users - Name")]
     public void Deve_LancarExcecao_Quando_NomeExcederOLimite()
     {
         var name = new string('a', FieldLimits.UserName + 1);
@@ -60,11 +60,11 @@ public class UsersTests
     {
         var exception = Should.Throw<DomainRuleException>(() => UserBuilder.BuildToCreate(email: email));
 
-        exception.Message.ShouldBe(ResourcesMessageException.INVALID_EMAIL);
+        exception.Message.ShouldBe(ResourcesMessageException.USER_EMAIL_INVALID);
     }
 
     [Theory(DisplayName = nameof(Deve_LancarExcecao_Quando_SenhaForVazia))]
-    [Trait("Domain", "Users - Senha")]
+    [Trait("Domain", "Users - Password")]
     [InlineData("")]
     [InlineData("   ")]
     public void Deve_LancarExcecao_Quando_SenhaForVazia(string password)

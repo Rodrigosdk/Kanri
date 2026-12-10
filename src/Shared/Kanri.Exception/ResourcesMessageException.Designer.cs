@@ -50,34 +50,34 @@ namespace Kanri.Exception
             set { resourceCulture = value; }
         }
 
-        public static string UNKNOWN_ERROR
+        public static string SERVER_UNEXPECTED
         {
-            get { return ResourceManager.GetString("UNKNOWN_ERROR", resourceCulture); }
+            get { return ResourceManager.GetString("SERVER_UNEXPECTED", resourceCulture); }
         }
 
-        public static string INVALID_EMAIL
+        public static string USER_EMAIL_INVALID
         {
-            get { return ResourceManager.GetString("INVALID_EMAIL", resourceCulture); }
+            get { return ResourceManager.GetString("USER_EMAIL_INVALID", resourceCulture); }
         }
 
-        public static string CONCURRENCY_CONFLICT
+        public static string PERSISTENCE_CONCURRENCY_CONFLICT
         {
-            get { return ResourceManager.GetString("CONCURRENCY_CONFLICT", resourceCulture); }
+            get { return ResourceManager.GetString("PERSISTENCE_CONCURRENCY_CONFLICT", resourceCulture); }
         }
 
-        public static string INVALID_REQUEST
+        public static string REQUEST_MALFORMED
         {
-            get { return ResourceManager.GetString("INVALID_REQUEST", resourceCulture); }
+            get { return ResourceManager.GetString("REQUEST_MALFORMED", resourceCulture); }
         }
 
-        public static string INVALID_PAGE
+        public static string PAGINATION_PAGE_INVALID
         {
-            get { return ResourceManager.GetString("INVALID_PAGE", resourceCulture); }
+            get { return ResourceManager.GetString("PAGINATION_PAGE_INVALID", resourceCulture); }
         }
 
-        public static string INVALID_PAGE_SIZE
+        public static string PAGINATION_PAGE_SIZE_INVALID
         {
-            get { return ResourceManager.GetString("INVALID_PAGE_SIZE", resourceCulture); }
+            get { return ResourceManager.GetString("PAGINATION_PAGE_SIZE_INVALID", resourceCulture); }
         }
 
         public static string MISSING_CONNECTION_STRING
@@ -105,14 +105,14 @@ namespace Kanri.Exception
             get { return ResourceManager.GetString("USER_PASSWORD_TOO_SHORT", resourceCulture); }
         }
 
-        public static string USER_ACTIVE_EMAIL_EXISTS
+        public static string USER_EMAIL_TAKEN
         {
-            get { return ResourceManager.GetString("USER_ACTIVE_EMAIL_EXISTS", resourceCulture); }
+            get { return ResourceManager.GetString("USER_EMAIL_TAKEN", resourceCulture); }
         }
 
-        public static string USER_INVALID_CREDENTIALS
+        public static string AUTH_INVALID_CREDENTIALS
         {
-            get { return ResourceManager.GetString("USER_INVALID_CREDENTIALS", resourceCulture); }
+            get { return ResourceManager.GetString("AUTH_INVALID_CREDENTIALS", resourceCulture); }
         }
 
         public static string INVALID_JWT_CONFIGURATION
@@ -120,14 +120,49 @@ namespace Kanri.Exception
             get { return ResourceManager.GetString("INVALID_JWT_CONFIGURATION", resourceCulture); }
         }
 
-        public static string AUTHENTICATION_REQUIRED
+        public static string AUTH_UNAUTHENTICATED
         {
-            get { return ResourceManager.GetString("AUTHENTICATION_REQUIRED", resourceCulture); }
+            get { return ResourceManager.GetString("AUTH_UNAUTHENTICATED", resourceCulture); }
         }
 
         public static string USER_NOT_FOUND
         {
             get { return ResourceManager.GetString("USER_NOT_FOUND", resourceCulture); }
+        }
+
+        public static string VALIDATION_FAILED
+        {
+            get { return ResourceManager.GetString("VALIDATION_FAILED", resourceCulture); }
+        }
+
+        public static string AUTH_FORBIDDEN
+        {
+            get { return ResourceManager.GetString("AUTH_FORBIDDEN", resourceCulture); }
+        }
+
+        public static string PERSISTENCE_UNIQUE_VIOLATION
+        {
+            get { return ResourceManager.GetString("PERSISTENCE_UNIQUE_VIOLATION", resourceCulture); }
+        }
+
+        public static string ROUTE_NOT_FOUND
+        {
+            get { return ResourceManager.GetString("ROUTE_NOT_FOUND", resourceCulture); }
+        }
+
+        public static string ROUTE_METHOD_NOT_ALLOWED
+        {
+            get { return ResourceManager.GetString("ROUTE_METHOD_NOT_ALLOWED", resourceCulture); }
+        }
+
+        public static string REQUEST_UNSUPPORTED_MEDIA_TYPE
+        {
+            get { return ResourceManager.GetString("REQUEST_UNSUPPORTED_MEDIA_TYPE", resourceCulture); }
+        }
+
+        public static string REQUEST_TOO_LARGE
+        {
+            get { return ResourceManager.GetString("REQUEST_TOO_LARGE", resourceCulture); }
         }
     }
 }

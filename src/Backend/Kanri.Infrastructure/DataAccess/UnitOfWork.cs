@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using Kanri.Infrastructure.DataAccess.Mappings;
+using Npgsql;
 using Kanri.Domain.Repositories;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Infrastructure.DataAccess;
 
@@ -17,19 +18,14 @@ internal class UnitOfWork(KanriDbContext dbContext) : IUnitOfWork
         catch (DbUpdateConcurrencyException)
         {
             // Outra operação alterou o registro depois que ele foi lido (versão diferente)
-            throw new ConflictException(ResourcesMessageException.CONCURRENCY_CONFLICT);
+            throw new ConflictException(RequestErrors.ConcurrencyConflict,
+                ResourcesMessageException.PERSISTENCE_CONCURRENCY_CONFLICT);
         }
-        catch (DbUpdateException exception) when (IsUniqueViolation(exception, UserMap.ActiveEmailIndex))
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+                   { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            // Duas operações simultâneas passaram pela verificação de e-mail; o índice barrou a segunda
-            throw new ErrorOnValidationException(ResourcesMessageException.USER_ACTIVE_EMAIL_EXISTS);
+            // Rede de segurança: o caso de uso deveria ter checado a duplicidade antes de gravar
+            throw new ConflictException(RequestErrors.UniqueViolation, ResourcesMessageException.PERSISTENCE_UNIQUE_VIOLATION);
         }
     }
-
-    private static bool IsUniqueViolation(DbUpdateException exception, string indexName) =>
-        exception.InnerException is Npgsql.PostgresException
-        {
-            SqlState: Npgsql.PostgresErrorCodes.UniqueViolation
-        } postgresException &&
-        postgresException.ConstraintName == indexName;
 }

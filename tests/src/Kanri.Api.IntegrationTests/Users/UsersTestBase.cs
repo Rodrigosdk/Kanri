@@ -5,8 +5,8 @@ namespace Kanri.Api.IntegrationTests.Users;
 
 public abstract class UsersTestBase(KanriApplicationFactory factory) : BaseIntegrationTest(factory)
 {
-    protected const string RegisterUri = "/api/autenticacao/registrar";
-    protected const string LoginUri = "/api/autenticacao/entrar";
+    protected const string RegisterUri = "/api/v1/auth/register";
+    protected const string LoginUri = "/api/v1/auth/login";
 
     protected Task<User> FindById(Guid id) =>
         DbContext.Users.IgnoreQueryFilters().AsNoTracking().SingleAsync(user => user.Id == id);

@@ -8,6 +8,7 @@ using Kanri.Domain.Security.Tokens;
 using Kanri.Domain.Validations;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Application.Users.Login;
 
@@ -26,11 +27,11 @@ internal class LoginUseCase(
             cancellationToken);
         if (user is null)
         {
-            passwordHashing.HashPassword(request.Senha);
+            passwordHashing.HashPassword(request.Password);
             throw InvalidCredentials();
         }
 
-        if (!passwordHashing.VerifyPassword(request.Senha, user.Password))
+        if (!passwordHashing.VerifyPassword(request.Password, user.Password))
         {
             throw InvalidCredentials();
         }
@@ -40,27 +41,27 @@ internal class LoginUseCase(
 
         return new ResponseLoginJson
         {
-            Nome = user.Name,
+            Name = user.Name,
             Token = accessToken.Token,
-            ExpiraEm = accessToken.ExpiresAt
+            ExpiresAt = accessToken.ExpiresAt
         };
     }
 
     private UnauthorizedException InvalidCredentials()
     {
         logger.UserLoginFailed();
-        return new UnauthorizedException(ResourcesMessageException.USER_INVALID_CREDENTIALS);
+        return new UnauthorizedException(AuthErrors.AuthInvalidCredentials, ResourcesMessageException.AUTH_INVALID_CREDENTIALS);
     }
 
     private static void Validate(RequestLoginJson request)
     {
-        var errors = new List<string>();
+        var errors = new List<FieldError>();
 
         if (string.IsNullOrWhiteSpace(request.Email))
-            errors.Add(ResourcesMessageException.INVALID_EMAIL);
+            errors.Add(new FieldError(nameof(request.Email), UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID));
 
-        if (string.IsNullOrWhiteSpace(request.Senha))
-            errors.Add(ResourcesMessageException.USER_PASSWORD_REQUIRED);
+        if (string.IsNullOrWhiteSpace(request.Password))
+            errors.Add(new FieldError(nameof(request.Password), UserErrors.PasswordRequired, ResourcesMessageException.USER_PASSWORD_REQUIRED));
 
         if (errors.Count > 0)
             throw new ErrorOnValidationException(errors);

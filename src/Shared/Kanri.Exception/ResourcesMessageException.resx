@@ -18,22 +18,22 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-    <data name="UNKNOWN_ERROR" xml:space="preserve">
+    <data name="SERVER_UNEXPECTED" xml:space="preserve">
         <value>Ocorreu um erro inesperado. Tente novamente mais tarde.</value>
     </data>
-    <data name="INVALID_EMAIL" xml:space="preserve">
+    <data name="USER_EMAIL_INVALID" xml:space="preserve">
         <value>E-mail inválido.</value>
     </data>
-    <data name="CONCURRENCY_CONFLICT" xml:space="preserve">
+    <data name="PERSISTENCE_CONCURRENCY_CONFLICT" xml:space="preserve">
         <value>O registro foi alterado por outra operação. Consulte novamente e repita a solicitação.</value>
     </data>
-    <data name="INVALID_REQUEST" xml:space="preserve">
+    <data name="REQUEST_MALFORMED" xml:space="preserve">
         <value>A requisição é inválida. Verifique o formato e os campos enviados.</value>
     </data>
-    <data name="INVALID_PAGE" xml:space="preserve">
+    <data name="PAGINATION_PAGE_INVALID" xml:space="preserve">
         <value>A página deve ser maior ou igual a 1.</value>
     </data>
-    <data name="INVALID_PAGE_SIZE" xml:space="preserve">
+    <data name="PAGINATION_PAGE_SIZE_INVALID" xml:space="preserve">
         <value>O tamanho da página deve estar entre 1 e {0}.</value>
     </data>
     <data name="MISSING_CONNECTION_STRING" xml:space="preserve">
@@ -51,19 +51,40 @@
     <data name="USER_PASSWORD_TOO_SHORT" xml:space="preserve">
         <value>A senha deve ter no mínimo {0} caracteres.</value>
     </data>
-    <data name="USER_ACTIVE_EMAIL_EXISTS" xml:space="preserve">
+    <data name="USER_EMAIL_TAKEN" xml:space="preserve">
         <value>Já existe um usuário ativo com este e-mail.</value>
     </data>
-    <data name="USER_INVALID_CREDENTIALS" xml:space="preserve">
+    <data name="AUTH_INVALID_CREDENTIALS" xml:space="preserve">
         <value>E-mail ou senha inválidos.</value>
     </data>
     <data name="INVALID_JWT_CONFIGURATION" xml:space="preserve">
         <value>A seção Jwt está inválida. Informe Jwt:Issuer, Jwt:Audience, Jwt:ExpirationMinutes maior que zero e Jwt:SigningKey com pelo menos 32 bytes, via User Secrets (dotnet user-secrets set "Jwt:SigningKey" "...") ou pela variável de ambiente Jwt__SigningKey.</value>
     </data>
-    <data name="AUTHENTICATION_REQUIRED" xml:space="preserve">
+    <data name="AUTH_UNAUTHENTICATED" xml:space="preserve">
         <value>É necessário estar autenticado para acessar este recurso.</value>
     </data>
     <data name="USER_NOT_FOUND" xml:space="preserve">
         <value>Usuário não encontrado.</value>
+    </data>
+    <data name="VALIDATION_FAILED" xml:space="preserve">
+        <value>Um ou mais campos são inválidos.</value>
+    </data>
+    <data name="AUTH_FORBIDDEN" xml:space="preserve">
+        <value>Você não tem permissão para realizar esta operação.</value>
+    </data>
+    <data name="PERSISTENCE_UNIQUE_VIOLATION" xml:space="preserve">
+        <value>Já existe um registro com estes dados.</value>
+    </data>
+    <data name="ROUTE_NOT_FOUND" xml:space="preserve">
+        <value>Recurso não encontrado.</value>
+    </data>
+    <data name="ROUTE_METHOD_NOT_ALLOWED" xml:space="preserve">
+        <value>Método não permitido para este recurso.</value>
+    </data>
+    <data name="REQUEST_UNSUPPORTED_MEDIA_TYPE" xml:space="preserve">
+        <value>Tipo de conteúdo não suportado. Envie application/json.</value>
+    </data>
+    <data name="REQUEST_TOO_LARGE" xml:space="preserve">
+        <value>A requisição excede o tamanho máximo permitido.</value>
     </data>
 </root>

@@ -9,13 +9,13 @@ namespace Kanri.Api.Controllers;
 
 [ApiController]
 [AllowAnonymous]
-[Route("api/autenticacao")]
+[Route("api/v1/auth")]
 public class AuthenticationController : ControllerBase
 {
-    [HttpPost("registrar")]
+    [HttpPost("register")]
     [ProducesResponseType<ResponseRegisteredUserJson>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, ProblemJson.ContentType)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, ProblemJson.ContentType)]
+    [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Register(
         [FromBody] RequestUserJson request,
         [FromServices] IRegisterUserUseCase useCase,
@@ -26,10 +26,10 @@ public class AuthenticationController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
-    [HttpPost("entrar")]
+    [HttpPost("login")]
     [ProducesResponseType<ResponseLoginJson>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, ProblemJson.ContentType)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, ProblemJson.ContentType)]
+    [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ResponseLoginJson>> Login(
         [FromBody] RequestLoginJson request,
         [FromServices] ILoginUseCase useCase,

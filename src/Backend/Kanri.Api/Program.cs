@@ -1,15 +1,17 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Kanri.Api.Converters;
-using Kanri.Api.Errors;
 using Kanri.Api.Filters;
 using Kanri.Api.Logging;
 using Kanri.Api.Observability;
 using Kanri.Api.Security;
 using Kanri.Application;
-using Kanri.Infrastructure;
+using Kanri.Exception;
+using Kanri.Exception.Exception.Errors;
 using Kanri.Infrastructure.DataAccess.Migrations;
+using Kanri.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,13 +20,23 @@ builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 
 
 builder.AddObservability();
 builder.Services.AddRequestLogging();
-builder.Services.AddErrorHandling();
 
-builder.Services.AddControllers(options => options.Filters.Add<ExceptionFilter>()).AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.Converters.Add(new StringConverter());
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-});
+builder.Services.AddControllers(options => options.Filters.Add<ExceptionFilter>())
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        // Corpo JSON que não pôde ser lido (sintaxe, tipo errado, campo desconhecido, corpo vazio)
+        options.InvalidModelStateResponseFactory = context => new BadRequestObjectResult(ExceptionFilter.Body(
+            context.HttpContext, RequestErrors.RequestMalformed, [ResourcesMessageException.REQUEST_MALFORMED]));
+        // 404/415 gerados pelo MVC saem sem corpo e recebem o formato do Kanri no UseErrorPages
+        options.SuppressMapClientErrors = true;
+    })
+    .AddJsonOptions(options =>
+    {
+        // Campo desconhecido no corpo é erro (400), não é ignorado em silêncio
+        options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+        options.JsonSerializerOptions.Converters.Add(new StringConverter());
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer<BearerSecurityTransformer>();
@@ -49,6 +61,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.SupportedUICultures = supportedCultures;
 
     options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
+    options.ApplyCurrentCultureToResponseHeaders = true;
 });
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -56,12 +69,12 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 var app = builder.Build();
 
 // Ordem: o cabeçalho de correlação e o log de requisições envolvem o tratamento de erros,
-// para que o status final (inclusive 500) apareça no log e o X-Trace-Id vá em toda resposta
+// para que o status final (inclusive 500) apareça no log e o X-Trace-Id vá em toda resposta.
+// O idioma vem antes das páginas de erro, para que elas também saiam traduzidas.
 app.UseCorrelationIdHeader();
 app.UseHttpLogging();
-app.UseErrorHandling();
-
 app.UseRequestLocalization();
+app.UseErrorPages();
 
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {

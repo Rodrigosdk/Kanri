@@ -1,10 +1,14 @@
 using System.Net;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Exception.Exception;
 
-public class ErrorOnValidationException(List<string> errors) : KanriException(string.Join("; ", errors))
+public class ErrorOnValidationException(List<FieldError> fieldErrors)
+    : KanriException(RequestErrors.ValidationFailed, string.Join("; ", fieldErrors.Select(error => error.Message)))
 {
-    public ErrorOnValidationException(string error) : this([error])
+    public IReadOnlyList<FieldError> FieldErrors { get; } = fieldErrors;
+
+    public ErrorOnValidationException(FieldError fieldError) : this([fieldError])
     {
     }
 
@@ -15,6 +19,6 @@ public class ErrorOnValidationException(List<string> errors) : KanriException(st
 
     public override List<string> GetErrorMessages()
     {
-        return errors;
+        return FieldErrors.Select(error => error.Message).ToList();
     }
 }

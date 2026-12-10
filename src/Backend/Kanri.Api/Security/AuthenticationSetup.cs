@@ -1,10 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Kanri.Api.Errors;
-using Kanri.Exception;
 using Kanri.Infrastructure.Configuration;
 
 namespace Kanri.Api.Security;
@@ -33,7 +30,6 @@ public static class AuthenticationSetup
                         IsWithinLifetime(notBefore, expires, parameters.ClockSkew, timeProvider.GetUtcNow().UtcDateTime)
                 };
                 options.TimeProvider = timeProvider;
-                options.Events = new JwtBearerEvents { OnChallenge = WriteUnauthorizedProblemAsync };
             });
 
         services.AddAuthorizationBuilder()
@@ -46,28 +42,4 @@ public static class AuthenticationSetup
         expires is not null &&
         expires.Value >= utcNow - clockSkew &&
         (notBefore is null || notBefore.Value <= utcNow + clockSkew);
-
-    private static async Task WriteUnauthorizedProblemAsync(JwtBearerChallengeContext context)
-    {
-        context.HandleResponse();
-
-        var httpContext = context.HttpContext;
-        httpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        httpContext.Response.Headers.WWWAuthenticate = JwtBearerDefaults.AuthenticationScheme;
-
-        var problemDetailsService = httpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
-        await problemDetailsService.WriteAsync(new ProblemDetailsContext
-        {
-            HttpContext = httpContext,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = StatusCodes.Status401Unauthorized,
-                Extensions =
-                {
-                    [ProblemDetailsSetup.ErrorsKey] = new List<string>
-                        { ResourcesMessageException.AUTHENTICATION_REQUIRED }
-                }
-            }
-        });
-    }
 }

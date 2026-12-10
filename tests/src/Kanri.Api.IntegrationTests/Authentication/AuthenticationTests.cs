@@ -7,17 +7,17 @@ using CommonTestUtilities.Security;
 using CommonTestUtilities.Time;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Options;
-using Kanri.Api.Errors;
 using Kanri.Communication.Responses;
 using Kanri.Exception;
 using Kanri.Infrastructure.Security.Tokens;
 using Shouldly;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Api.IntegrationTests.Authentication;
 
 public class AuthenticationTests(KanriApplicationFactory factory) : BaseIntegrationTest(factory)
 {
-    private const string ProtectedUri = "/api/usuarios/perfil";
+    private const string ProtectedUri = "/api/v1/auth/me";
 
     [Fact(DisplayName = nameof(Deve_RetornarNaoAutorizado_Quando_AcessarRecursoSemToken))]
     [Trait("Integration", "Autenticação - Acesso")]
@@ -59,11 +59,11 @@ public class AuthenticationTests(KanriApplicationFactory factory) : BaseIntegrat
     public async Task Deve_PermitirAcesso_Quando_UsarTokenRecebidoAoEntrar()
     {
         var registration = RequestUserJsonBuilder.Build();
-        (await PostWithoutToken("/api/autenticacao/registrar", registration)).StatusCode.ShouldBe(
+        (await PostWithoutToken("/api/v1/auth/register", registration)).StatusCode.ShouldBe(
             HttpStatusCode.Created);
         var loginResponse = await PostWithoutToken(
-            "/api/autenticacao/entrar",
-            RequestLoginJsonBuilder.Build(registration.Email, registration.Senha));
+            "/api/v1/auth/login",
+            RequestLoginJsonBuilder.Build(registration.Email, registration.Password));
         var login = await loginResponse.Content.ReadFromJsonAsync<ResponseLoginJson>(TestJson.Options);
         login.ShouldNotBeNull();
 
@@ -98,9 +98,9 @@ public class AuthenticationTests(KanriApplicationFactory factory) : BaseIntegrat
         scheme.GetProperty("scheme").GetString().ShouldBe("bearer");
         var paths = document.GetProperty("paths");
         paths.GetProperty(ProtectedUri).GetProperty("get").TryGetProperty("security", out _).ShouldBeTrue();
-        paths.GetProperty("/api/autenticacao/entrar").GetProperty("post").TryGetProperty("security", out _)
+        paths.GetProperty("/api/v1/auth/login").GetProperty("post").TryGetProperty("security", out _)
             .ShouldBeFalse();
-        paths.GetProperty("/api/autenticacao/registrar").GetProperty("post").TryGetProperty("security", out _)
+        paths.GetProperty("/api/v1/auth/register").GetProperty("post").TryGetProperty("security", out _)
             .ShouldBeFalse();
     }
 
@@ -115,11 +115,14 @@ public class AuthenticationTests(KanriApplicationFactory factory) : BaseIntegrat
     {
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         response.Headers.WwwAuthenticate.ToString().ShouldContain("Bearer");
-        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/json");
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-        problem.GetProperty(ProblemDetailsSetup.ErrorsKey).EnumerateArray()
+        problem.GetProperty("errors").EnumerateArray()
             .Select(error => error.GetString())
-            .ShouldBe([ResourcesMessageException.AUTHENTICATION_REQUIRED]);
-        problem.GetProperty(ProblemDetailsSetup.TraceIdKey).GetString().ShouldNotBeNullOrWhiteSpace();
+            .ShouldBe([ResourcesMessageException.AUTH_UNAUTHENTICATED]);
+        problem.GetProperty("traceId").GetString().ShouldNotBeNullOrWhiteSpace();
+        problem.GetProperty("code").GetString().ShouldBe(AuthErrors.AuthUnauthenticated);
+        foreach (var unused in new[] { "status", "type", "title", "instance" })
+            problem.TryGetProperty(unused, out _).ShouldBeFalse(unused);
     }
 }

@@ -6,13 +6,13 @@ using Kanri.Communication.Responses;
 namespace Kanri.Api.Controllers;
 
 [ApiController]
-[Route("api/usuarios")]
+[Route("api/v1/auth")]
 public class UsersController : ControllerBase
 {
-    [HttpGet("perfil")]
+    [HttpGet("me")]
     [ProducesResponseType<ResponseUserProfileJson>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, ProblemJson.ContentType)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemJson.ContentType)]
+    [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ResponseUserProfileJson>> GetProfile(
         [FromServices] IGetUserProfileUseCase useCase,
         CancellationToken cancellationToken)

@@ -20,13 +20,13 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
         var (userId, registration) = await RegisterUser();
 
         var response = await PostWithoutToken(LoginUri,
-            RequestLoginJsonBuilder.Build(registration.Email, registration.Senha));
+            RequestLoginJsonBuilder.Build(registration.Email, registration.Password));
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var login = await response.Content.ReadFromJsonAsync<ResponseLoginJson>(TestJson.Options);
         login.ShouldNotBeNull();
-        login.Nome.ShouldBe(registration.Nome.Trim());
-        login.ExpiraEm.ShouldBe(Factory.Clock.GetUtcNow().UtcDateTime.AddMinutes(Factory.Jwt.ExpirationMinutes));
+        login.Name.ShouldBe(registration.Name.Trim());
+        login.ExpiresAt.ShouldBe(Factory.Clock.GetUtcNow().UtcDateTime.AddMinutes(Factory.Jwt.ExpirationMinutes));
         var validation = await new JsonWebTokenHandler().ValidateTokenAsync(login.Token, new TokenValidationParameters
         {
             ValidIssuer = Factory.Jwt.Issuer,
@@ -68,7 +68,7 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
         await DbContext.SaveChangesAsync();
 
         var response = await PostWithoutToken(LoginUri,
-            RequestLoginJsonBuilder.Build(registration.Email, registration.Senha));
+            RequestLoginJsonBuilder.Build(registration.Email, registration.Password));
 
         await ShouldBeInvalidCredentials(response);
     }
@@ -81,7 +81,7 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         var body = await response.Content.ReadAsStringAsync();
-        body.ShouldContain(ResourcesMessageException.INVALID_EMAIL);
+        body.ShouldContain(ResourcesMessageException.USER_EMAIL_INVALID);
         body.ShouldContain(ResourcesMessageException.USER_PASSWORD_REQUIRED);
     }
 
@@ -98,7 +98,7 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
     {
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         var body = await response.Content.ReadAsStringAsync();
-        body.ShouldContain(ResourcesMessageException.USER_INVALID_CREDENTIALS);
+        body.ShouldContain(ResourcesMessageException.AUTH_INVALID_CREDENTIALS);
         body.ShouldNotContain("token", Case.Insensitive);
     }
 }
