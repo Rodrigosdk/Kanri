@@ -48,12 +48,12 @@ public class User : Entity
     private static void Validate(string name, string email, string password)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new DomainRuleException(ResourcesMessageException.USER_NAME_REQUIRED, UserErrors.NameRequired);
+            throw new DomainRuleException(UserErrors.NameRequired, ResourcesMessageException.USER_NAME_REQUIRED);
         if (FieldLimits.Exceeds(name, FieldLimits.UserName))
-            throw new DomainRuleException(FieldLimits.UserNameTooLong, UserErrors.NameTooLong);
+            throw new DomainRuleException(UserErrors.NameTooLong, FieldLimits.UserNameTooLong);
         if (!EmailValidator.IsValid(email))
-            throw new DomainRuleException(ResourcesMessageException.INVALID_EMAIL, UserErrors.EmailInvalid);
+            throw new DomainRuleException(UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID);
         if (string.IsNullOrWhiteSpace(password))
-            throw new DomainRuleException(ResourcesMessageException.USER_PASSWORD_REQUIRED, UserErrors.PasswordRequired);
+            throw new DomainRuleException(UserErrors.PasswordRequired, ResourcesMessageException.USER_PASSWORD_REQUIRED);
     }
 }

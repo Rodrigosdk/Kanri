@@ -8,9 +8,8 @@ using Kanri.Api.Logging;
 using Kanri.Api.Observability;
 using Kanri.Api.Security;
 using Kanri.Application;
-using Kanri.Communication.Responses;
-using Kanri.Exception.Exception.Errors;
 using Kanri.Exception;
+using Kanri.Exception.Exception.Errors;
 using Kanri.Infrastructure.DataAccess.Migrations;
 using Kanri.Infrastructure;
 
@@ -21,30 +20,20 @@ builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 
 
 builder.AddObservability();
 builder.Services.AddRequestLogging();
-builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers(options => options.Filters.Add<ExceptionFilter>())
-    // JSON malformado ou campo com tipo errado: o [ApiController] responde antes de chegar ao controller
-    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+    .ConfigureApiBehaviorOptions(options =>
     {
-        var errors = context.ModelState.Values
-            .SelectMany(entry => entry.Errors)
-            .Select(error => error.ErrorMessage)
-            .Where(message => !string.IsNullOrWhiteSpace(message))
-            .Distinct()
-            .ToList();
-
-        var body = new ResponseErrorJson
-        {
-            Code = RequestErrors.RequestMalformed,
-            Errors = errors.Count > 0 ? errors : [ResourcesMessageException.INVALID_REQUEST],
-            TraceId = CorrelationId.Get(context.HttpContext)
-        };
-
-        return new BadRequestObjectResult(body);
+        // Corpo JSON que não pôde ser lido (sintaxe, tipo errado, campo desconhecido, corpo vazio)
+        options.InvalidModelStateResponseFactory = context => new BadRequestObjectResult(ExceptionFilter.Body(
+            context.HttpContext, RequestErrors.RequestMalformed, [ResourcesMessageException.REQUEST_MALFORMED]));
+        // 404/415 gerados pelo MVC saem sem corpo e recebem o formato do Kanri no UseErrorPages
+        options.SuppressMapClientErrors = true;
     })
     .AddJsonOptions(options =>
     {
+        // Campo desconhecido no corpo é erro (400), não é ignorado em silêncio
+        options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
         options.JsonSerializerOptions.Converters.Add(new StringConverter());
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
@@ -72,6 +61,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.SupportedUICultures = supportedCultures;
 
     options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
+    options.ApplyCurrentCultureToResponseHeaders = true;
 });
 
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -79,15 +69,12 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 var app = builder.Build();
 
 // Ordem: o cabeçalho de correlação e o log de requisições envolvem o tratamento de erros,
-// para que o status final (inclusive 500) apareça no log e o X-Trace-Id vá em toda resposta
+// para que o status final (inclusive 500) apareça no log e o X-Trace-Id vá em toda resposta.
+// O idioma vem antes das páginas de erro, para que elas também saiam traduzidas.
 app.UseCorrelationIdHeader();
 app.UseHttpLogging();
-// Exceções fora dos controllers (middlewares) e status sem corpo (404 de rota, 405...).
-// As exceções dos controllers são tratadas pelo ExceptionFilter.
-app.UseExceptionHandler();
-app.UseStatusCodePages();
-
 app.UseRequestLocalization();
+app.UseErrorPages();
 
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {

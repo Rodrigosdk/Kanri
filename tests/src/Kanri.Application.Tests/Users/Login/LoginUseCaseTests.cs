@@ -71,7 +71,7 @@ public class LoginUseCaseTests
         exception.GetErrorMessages().ShouldSatisfyAllConditions(errorMessage =>
         {
             errorMessage.Count.ShouldBe(2);
-            errorMessage.ShouldContain(ResourcesMessageException.INVALID_EMAIL);
+            errorMessage.ShouldContain(ResourcesMessageException.USER_EMAIL_INVALID);
             errorMessage.ShouldContain(ResourcesMessageException.USER_PASSWORD_REQUIRED);
         });
     }
@@ -81,7 +81,7 @@ public class LoginUseCaseTests
         var useCase = CreateUseCase(user);
 
         var exception = await useCase.ExecuteAsync(request).ShouldThrowAsync<UnauthorizedException>();
-        exception.Message.ShouldBe(ResourcesMessageException.USER_INVALID_CREDENTIALS);
+        exception.Message.ShouldBe(ResourcesMessageException.AUTH_INVALID_CREDENTIALS);
     }
 
     private static LoginUseCase CreateUseCase(User? user = null, string? validPassword = null)

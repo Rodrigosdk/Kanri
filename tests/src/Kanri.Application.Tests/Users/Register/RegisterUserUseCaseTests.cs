@@ -10,6 +10,7 @@ using Kanri.Exception;
 using Kanri.Exception.Exception;
 using Shouldly;
 using Xunit.Sdk;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Application.Tests.Users.Register;
 
@@ -28,19 +29,15 @@ public class RegisterUserUseCaseTests
         result.Name.ShouldBe(request.Name);
     }
 
-    [Fact(DisplayName = nameof(Deve_LancarValidacao_Quando_JaExistirUsuarioAtivoComMesmoEmail))]
+    [Fact(DisplayName = nameof(Deve_LancarConflito_Quando_JaExistirUsuarioAtivoComMesmoEmail))]
     [Trait("Application", "Users - Register")]
-    public async Task Deve_LancarValidacao_Quando_JaExistirUsuarioAtivoComMesmoEmail()
+    public async Task Deve_LancarConflito_Quando_JaExistirUsuarioAtivoComMesmoEmail()
     {
         var request = RequestUserJsonBuilder.Build();
         var useCase = CreateUseCase(emailInUse: true);
 
-        var exception = await useCase.ExecuteAsync(request).ShouldThrowAsync<ErrorOnValidationException>();
-        exception.GetErrorMessages().ShouldSatisfyAllConditions(errorMessage =>
-        {
-            errorMessage.Count.ShouldBe(1);
-            errorMessage.ShouldContain(ResourcesMessageException.USER_ACTIVE_EMAIL_EXISTS);
-        });
+        var exception = await useCase.ExecuteAsync(request).ShouldThrowAsync<ConflictException>();
+        exception.Code.ShouldBe(UserErrors.UserEmailTaken);
     }
 
     [Theory(DisplayName = nameof(Deve_LancarValidacao_Quando_NomeForVazio))]
@@ -72,7 +69,7 @@ public class RegisterUserUseCaseTests
     {
         await ShouldFailWithError(
             RequestUserJsonBuilder.Build(email: email),
-            ResourcesMessageException.INVALID_EMAIL);
+            ResourcesMessageException.USER_EMAIL_INVALID);
     }
 
     [Theory(DisplayName = nameof(Deve_LancarValidacao_Quando_SenhaForVazia))]
@@ -107,7 +104,7 @@ public class RegisterUserUseCaseTests
         {
             errorMessage.Count.ShouldBe(3);
             errorMessage.ShouldContain(ResourcesMessageException.USER_NAME_REQUIRED);
-            errorMessage.ShouldContain(ResourcesMessageException.INVALID_EMAIL);
+            errorMessage.ShouldContain(ResourcesMessageException.USER_EMAIL_INVALID);
             errorMessage.ShouldContain(ResourcesMessageException.USER_PASSWORD_REQUIRED);
         });
     }

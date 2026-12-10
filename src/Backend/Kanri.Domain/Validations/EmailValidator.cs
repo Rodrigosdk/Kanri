@@ -34,7 +34,7 @@ public static class EmailValidator
         var normalized = Normalize(email);
 
         return !IsValid(normalized)
-            ? throw new DomainRuleException(ResourcesMessageException.INVALID_EMAIL, UserErrors.EmailInvalid)
+            ? throw new DomainRuleException(UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID)
             : normalized;
     }
 }

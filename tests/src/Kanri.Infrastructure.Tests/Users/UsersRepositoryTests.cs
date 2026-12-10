@@ -4,6 +4,7 @@ using Kanri.Exception;
 using Kanri.Exception.Exception;
 using Kanri.Infrastructure.DataAccess;
 using Shouldly;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Infrastructure.Tests.Users;
 
@@ -32,7 +33,7 @@ public class UsersRepositoryTests(DatabaseFixture fixture) : UsersRepositoryTest
         var user = UserBuilder.Build();
 
         await CreateRepository(dbContext).AddAsync(user);
-        await new UnitOfWork(dbContext).CommitAsync();
+        await CreateUnitOfWork(dbContext).CommitAsync();
 
         await using var verificationContext = Fixture.CreateDbContext();
         var saved = await CreateRepository(verificationContext).GetByIdAsync(user.Id);
@@ -124,11 +125,11 @@ public class UsersRepositoryTests(DatabaseFixture fixture) : UsersRepositoryTest
         await CreateRepository(firstRequest).AddAsync(first);
         await CreateRepository(secondRequest).AddAsync(second);
 
-        await new UnitOfWork(firstRequest).CommitAsync();
+        await CreateUnitOfWork(firstRequest).CommitAsync();
         var exception =
-            await Should.ThrowAsync<ErrorOnValidationException>(() => new UnitOfWork(secondRequest).CommitAsync());
+            await Should.ThrowAsync<ConflictException>(() => CreateUnitOfWork(secondRequest).CommitAsync());
 
-        exception.GetErrorMessages().ShouldBe([ResourcesMessageException.USER_ACTIVE_EMAIL_EXISTS]);
+        exception.Code.ShouldBe(RequestErrors.UniqueViolation);
         await using var verificationContext = Fixture.CreateDbContext();
         (await CreateRepository(verificationContext).GetByIdAsync(first.Id)).ShouldNotBeNull();
         (await CreateRepository(verificationContext).GetByIdAsync(second.Id)).ShouldBeNull();
@@ -145,7 +146,7 @@ public class UsersRepositoryTests(DatabaseFixture fixture) : UsersRepositoryTest
         user.ShouldNotBeNull();
 
         user.Update(newData.Name, newData.Email, newData.Password);
-        await new UnitOfWork(dbContext).CommitAsync();
+        await CreateUnitOfWork(dbContext).CommitAsync();
 
         await using var verificationContext = Fixture.CreateDbContext();
         var saved = await CreateRepository(verificationContext).GetByIdAsync(created.Id);
@@ -155,4 +156,6 @@ public class UsersRepositoryTests(DatabaseFixture fixture) : UsersRepositoryTest
         saved.Password.ShouldBe(newData.Password);
         saved.UpdatedAt.ShouldNotBeNull();
     }
+
+    private static UnitOfWork CreateUnitOfWork(KanriDbContext dbContext) => new(dbContext);
 }

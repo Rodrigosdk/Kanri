@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -21,12 +22,12 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
     [Trait("Integration", "Erros - Formato único")]
     public async Task Deve_RetornarProblemDetailsComMensagem_Quando_RegraDeDominioForViolada()
     {
-        var client = CreateClientThrowing(new DomainRuleException("Regra de negócio violada", UserErrors.NameRequired));
+        var client = CreateClientThrowing(new DomainRuleException(UserErrors.NameRequired, ResourcesMessageException.USER_NAME_REQUIRED));
 
         var response = await client.GetAsync(TestController.ThrowUri);
 
         var problem = await ShouldBeProblem(response, HttpStatusCode.UnprocessableContent);
-        Errors(problem).ShouldBe(["Regra de negócio violada"]);
+        Errors(problem).ShouldBe([ResourcesMessageException.USER_NAME_REQUIRED]);
         ShouldHaveCode(problem, UserErrors.NameRequired);
     }
 
@@ -34,12 +35,14 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
     [Trait("Integration", "Erros - Formato único")]
     public async Task Deve_RetornarTodosOsErros_Quando_ValidacaoFalharComVariasMensagens()
     {
-        var client = CreateClientThrowing(new ErrorOnValidationException(["Primeiro erro", "Segundo erro"]));
+        var client = CreateClientThrowing(new ErrorOnValidationException(
+            [new FieldError("email", UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID), new FieldError("password", UserErrors.PasswordRequired, ResourcesMessageException.USER_PASSWORD_REQUIRED)]));
 
         var response = await client.GetAsync(TestController.ThrowUri);
 
         var problem = await ShouldBeProblem(response, HttpStatusCode.BadRequest);
-        Errors(problem).ShouldBe(["Primeiro erro", "Segundo erro"]);
+        Errors(problem).ShouldBe(
+            [ResourcesMessageException.USER_EMAIL_INVALID, ResourcesMessageException.USER_PASSWORD_REQUIRED]);
         ShouldHaveCode(problem, RequestErrors.ValidationFailed);
     }
 
@@ -47,12 +50,12 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
     [Trait("Integration", "Erros - Formato único")]
     public async Task Deve_RetornarNotFoundNoMesmoFormato_Quando_RecursoNaoExistir()
     {
-        var client = CreateClientThrowing(new NotFoundException("Recurso não encontrado", UserErrors.UserNotFound));
+        var client = CreateClientThrowing(new NotFoundException(UserErrors.UserNotFound, ResourcesMessageException.USER_NOT_FOUND));
 
         var response = await client.GetAsync(TestController.ThrowUri);
 
         var problem = await ShouldBeProblem(response, HttpStatusCode.NotFound);
-        Errors(problem).ShouldBe(["Recurso não encontrado"]);
+        Errors(problem).ShouldBe([ResourcesMessageException.USER_NOT_FOUND]);
         ShouldHaveCode(problem, UserErrors.UserNotFound);
     }
 
@@ -60,36 +63,78 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
     [Trait("Integration", "Erros - Formato único")]
     public async Task Deve_RetornarConflictNoMesmoFormato_Quando_HouverConflitoDeConcorrencia()
     {
-        var client = CreateClientThrowing(new ConflictException(ResourcesMessageException.CONCURRENCY_CONFLICT, RequestErrors.ConcurrencyConflict));
+        var client = CreateClientThrowing(new ConflictException(RequestErrors.ConcurrencyConflict, ResourcesMessageException.PERSISTENCE_CONCURRENCY_CONFLICT));
 
         var response = await client.GetAsync(TestController.ThrowUri);
 
         var problem = await ShouldBeProblem(response, HttpStatusCode.Conflict);
-        Errors(problem).ShouldBe([ResourcesMessageException.CONCURRENCY_CONFLICT]);
+        Errors(problem).ShouldBe([ResourcesMessageException.PERSISTENCE_CONCURRENCY_CONFLICT]);
         ShouldHaveCode(problem, RequestErrors.ConcurrencyConflict);
     }
 
-    [Fact(DisplayName = nameof(Deve_RetornarListaDeErros_Quando_CorpoDaRequisicaoForMalformado))]
-    [Trait("Integration", "Erros - Formato único")]
-    public async Task Deve_RetornarListaDeErros_Quando_CorpoDaRequisicaoForMalformado()
+    [Theory(DisplayName = nameof(Deve_RetornarRequisicaoMalformada_Quando_CorpoNaoPuderSerLido))]
+    [Trait("Integration", "Erros - Corpo inválido")]
+    [InlineData("{ \"quantity\": }")]
+    [InlineData("{ \"quantity\": 1, \"emial\": \"x\" }")]
+    [InlineData("{ \"quantity\": \"não é número\" }")]
+    [InlineData("[1, 2]")]
+    [InlineData("")]
+    public async Task Deve_RetornarRequisicaoMalformada_Quando_CorpoNaoPuderSerLido(string json)
     {
-        using var body = new StringContent("{ \"quantity\": \"não é número\" ", Encoding.UTF8, "application/json");
-
-        var response = await factory.CreateClient().PostAsync(TestController.BodyUri, body);
+        var response = await PostBody(json);
 
         var problem = await ShouldBeProblem(response, HttpStatusCode.BadRequest);
-        Errors(problem).ShouldContain(error => error.Contains("quantity"));
         ShouldHaveCode(problem, RequestErrors.RequestMalformed);
+        Errors(problem).ShouldBe([ResourcesMessageException.REQUEST_MALFORMED]);
+        problem.TryGetProperty("fieldErrors", out _).ShouldBeFalse();
+        problem.GetRawText().ShouldNotContain("Kanri.");
     }
 
-    [Fact(DisplayName = nameof(Deve_RetornarProblemDetails_Quando_RotaNaoExistir))]
-    [Trait("Integration", "Erros - Formato único")]
-    public async Task Deve_RetornarProblemDetails_Quando_RotaNaoExistir()
+    [Fact(DisplayName = nameof(Deve_RetornarRotaNaoEncontrada_Quando_RotaNaoExistir))]
+    [Trait("Integration", "Erros - Fora dos controllers")]
+    public async Task Deve_RetornarRotaNaoEncontrada_Quando_RotaNaoExistir()
     {
         var response = await factory.CreateClient().GetAsync("/api/v1/nao-existe");
 
-        // Erro gerado pelo próprio ASP.NET: corpo padrão, ainda sem "code" (CA12 da KNR-004)
-        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        var problem = await ShouldBeProblem(response, HttpStatusCode.NotFound);
+        ShouldHaveCode(problem, RequestErrors.RouteNotFound);
+        Errors(problem).ShouldBe([ResourcesMessageException.ROUTE_NOT_FOUND]);
+    }
+
+    [Fact(DisplayName = nameof(Deve_RetornarMetodoNaoPermitido_Quando_RotaNaoAceitarOMetodo))]
+    [Trait("Integration", "Erros - Fora dos controllers")]
+    public async Task Deve_RetornarMetodoNaoPermitido_Quando_RotaNaoAceitarOMetodo()
+    {
+        var response = await factory.CreateClient().DeleteAsync(TestController.BodyUri);
+
+        var problem = await ShouldBeProblem(response, HttpStatusCode.MethodNotAllowed);
+        ShouldHaveCode(problem, RequestErrors.MethodNotAllowed);
+    }
+
+    [Fact(DisplayName = nameof(Deve_RetornarTipoNaoSuportado_Quando_CorpoNaoForJson))]
+    [Trait("Integration", "Erros - Fora dos controllers")]
+    public async Task Deve_RetornarTipoNaoSuportado_Quando_CorpoNaoForJson()
+    {
+        using var body = new StringContent("quantity=1", Encoding.UTF8, "text/plain");
+
+        var response = await factory.CreateClient().PostAsync(TestController.BodyUri, body);
+
+        var problem = await ShouldBeProblem(response, HttpStatusCode.UnsupportedMediaType);
+        ShouldHaveCode(problem, RequestErrors.UnsupportedMediaType);
+    }
+
+    [Fact(DisplayName = nameof(Deve_RetornarRequisicaoGrandeDemais_Quando_CorpoPassarDoLimite))]
+    [Trait("Integration", "Erros - Corpo inválido")]
+    public async Task Deve_RetornarRequisicaoGrandeDemais_Quando_CorpoPassarDoLimite()
+    {
+        // O TestServer não aplica o limite do Kestrel: simula a exceção que ele lança ao passar de 64 KB
+        var client = CreateClientThrowing(
+            new BadHttpRequestException("Request body too large.", StatusCodes.Status413PayloadTooLarge));
+
+        var response = await client.GetAsync(TestController.ThrowUri);
+
+        var problem = await ShouldBeProblem(response, HttpStatusCode.RequestEntityTooLarge);
+        ShouldHaveCode(problem, RequestErrors.TooLarge);
     }
 
     [Fact(DisplayName = nameof(Deve_RegistrarLogDeErroSemExporDetalhes_Quando_OcorrerErroInesperado))]
@@ -106,7 +151,7 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
         var response = await app.CreateClient().GetAsync(TestController.ThrowUri);
 
         var problem = await ShouldBeProblem(response, HttpStatusCode.InternalServerError);
-        Errors(problem).ShouldBe([ResourcesMessageException.UNKNOWN_ERROR]);
+        Errors(problem).ShouldBe([ResourcesMessageException.SERVER_UNEXPECTED]);
         problem.GetRawText().ShouldNotContain(internalDetail);
         ShouldHaveCode(problem, RequestErrors.ServerUnexpected);
 
@@ -133,6 +178,12 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
         response.Headers.GetValues("X-Trace-Id").Single().ShouldBe(traceId);
 
         return problem;
+    }
+
+    private async Task<HttpResponseMessage> PostBody(string json)
+    {
+        using var body = new StringContent(json, Encoding.UTF8, "application/json");
+        return await factory.CreateClient().PostAsync(TestController.BodyUri, body);
     }
 
     private static void ShouldHaveCode(JsonElement problem, string code)

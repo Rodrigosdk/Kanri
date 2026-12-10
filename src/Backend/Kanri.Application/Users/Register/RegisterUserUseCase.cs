@@ -9,6 +9,7 @@ using Kanri.Domain.Security.PasswordHashing;
 using Kanri.Domain.Validations;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Application.Users.Register;
 
@@ -27,7 +28,7 @@ internal class RegisterUserUseCase(
         var email = EmailValidator.Normalize(request.Email);
         if (await usersReadOnlyRepository.ExistActiveUserWithEmailAsync(email, cancellationToken: cancellationToken))
         {
-            throw new ErrorOnValidationException(ResourcesMessageException.USER_ACTIVE_EMAIL_EXISTS);
+            throw new ConflictException(UserErrors.UserEmailTaken, ResourcesMessageException.USER_EMAIL_TAKEN);
         }
 
         var user = User.Create(request.Name, email, passwordHashing.HashPassword(request.Password));
@@ -41,20 +42,20 @@ internal class RegisterUserUseCase(
 
     private static void Validate(RequestUserJson request)
     {
-        var errors = new List<string>();
+        var errors = new List<FieldError>();
 
         if (string.IsNullOrWhiteSpace(request.Name))
-            errors.Add(ResourcesMessageException.USER_NAME_REQUIRED);
+            errors.Add(new FieldError(nameof(request.Name), UserErrors.NameRequired, ResourcesMessageException.USER_NAME_REQUIRED));
         else if (FieldLimits.Exceeds(request.Name, FieldLimits.UserName))
-            errors.Add(FieldLimits.UserNameTooLong);
+            errors.Add(new FieldError(nameof(request.Name), UserErrors.NameTooLong, FieldLimits.UserNameTooLong));
 
         if (!EmailValidator.IsValid(request.Email))
-            errors.Add(ResourcesMessageException.INVALID_EMAIL);
+            errors.Add(new FieldError(nameof(request.Email), UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID));
 
         if (string.IsNullOrWhiteSpace(request.Password))
-            errors.Add(ResourcesMessageException.USER_PASSWORD_REQUIRED);
+            errors.Add(new FieldError(nameof(request.Password), UserErrors.PasswordRequired, ResourcesMessageException.USER_PASSWORD_REQUIRED));
         else if (request.Password.Length < FieldLimits.UserPasswordMinLength)
-            errors.Add(FieldLimits.UserPasswordTooShort);
+            errors.Add(new FieldError(nameof(request.Password), UserErrors.PasswordTooShort, FieldLimits.UserPasswordTooShort));
 
         if (errors.Count > 0)
             throw new ErrorOnValidationException(errors);

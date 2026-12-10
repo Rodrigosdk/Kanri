@@ -11,7 +11,7 @@ internal class GetUserProfileUseCase(IUsersReadOnlyRepository usersReadOnlyRepos
     public async Task<ResponseUserProfileJson> ExecuteAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var user = await usersReadOnlyRepository.GetByIdAsync(userId, cancellationToken)
-                   ?? throw new NotFoundException(ResourcesMessageException.USER_NOT_FOUND, UserErrors.UserNotFound);
+                   ?? throw new NotFoundException(UserErrors.UserNotFound, ResourcesMessageException.USER_NOT_FOUND);
 
         return new ResponseUserProfileJson { Name = user.Name, Email = user.Email };
     }

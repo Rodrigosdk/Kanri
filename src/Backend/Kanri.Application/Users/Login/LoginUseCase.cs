@@ -50,18 +50,18 @@ internal class LoginUseCase(
     private UnauthorizedException InvalidCredentials()
     {
         logger.UserLoginFailed();
-        return new UnauthorizedException(ResourcesMessageException.USER_INVALID_CREDENTIALS, AuthErrors.AuthInvalidCredentials);
+        return new UnauthorizedException(AuthErrors.AuthInvalidCredentials, ResourcesMessageException.AUTH_INVALID_CREDENTIALS);
     }
 
     private static void Validate(RequestLoginJson request)
     {
-        var errors = new List<string>();
+        var errors = new List<FieldError>();
 
         if (string.IsNullOrWhiteSpace(request.Email))
-            errors.Add(ResourcesMessageException.INVALID_EMAIL);
+            errors.Add(new FieldError(nameof(request.Email), UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID));
 
         if (string.IsNullOrWhiteSpace(request.Password))
-            errors.Add(ResourcesMessageException.USER_PASSWORD_REQUIRED);
+            errors.Add(new FieldError(nameof(request.Password), UserErrors.PasswordRequired, ResourcesMessageException.USER_PASSWORD_REQUIRED));
 
         if (errors.Count > 0)
             throw new ErrorOnValidationException(errors);

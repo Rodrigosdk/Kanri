@@ -81,7 +81,7 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         var body = await response.Content.ReadAsStringAsync();
-        body.ShouldContain(ResourcesMessageException.INVALID_EMAIL);
+        body.ShouldContain(ResourcesMessageException.USER_EMAIL_INVALID);
         body.ShouldContain(ResourcesMessageException.USER_PASSWORD_REQUIRED);
     }
 
@@ -98,7 +98,7 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
     {
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         var body = await response.Content.ReadAsStringAsync();
-        body.ShouldContain(ResourcesMessageException.USER_INVALID_CREDENTIALS);
+        body.ShouldContain(ResourcesMessageException.AUTH_INVALID_CREDENTIALS);
         body.ShouldNotContain("token", Case.Insensitive);
     }
 }

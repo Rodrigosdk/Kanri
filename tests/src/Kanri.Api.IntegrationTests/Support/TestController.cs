@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Kanri.Communication.Requests;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Api.IntegrationTests.Support;
 
@@ -24,9 +25,10 @@ public class TestController : ControllerBase
     [HttpGet("validation")]
     public IActionResult Validation() => throw new ErrorOnValidationException(
     [
-        ResourcesMessageException.INVALID_EMAIL,
-        string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.INVALID_PAGE_SIZE,
-            RequestPaginationJson.MaxPageSize)
+        new FieldError("email", UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID),
+        new FieldError("pageSize", RequestErrors.PageSizeInvalid,
+            string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.PAGINATION_PAGE_SIZE_INVALID,
+                RequestPaginationJson.MaxPageSize))
     ]);
 
     [HttpPost("body")]

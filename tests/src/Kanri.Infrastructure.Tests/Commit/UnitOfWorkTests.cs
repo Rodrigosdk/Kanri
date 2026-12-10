@@ -4,6 +4,7 @@ using Kanri.Exception;
 using Kanri.Exception.Exception;
 using Kanri.Infrastructure.DataAccess;
 using Shouldly;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Infrastructure.Tests.Commit;
 
@@ -18,7 +19,7 @@ public class UnitOfWorkTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         var tracked = await dbContext.Users.SingleAsync(user => user.Id == userId);
         tracked.Deactivate();
 
-        await new UnitOfWork(dbContext).CommitAsync();
+        await CreateUnitOfWork(dbContext).CommitAsync();
 
         await using var verificationContext = fixture.CreateDbContext();
         var saved = await verificationContext.Users.IgnoreQueryFilters().SingleAsync(user => user.Id == userId);
@@ -36,12 +37,12 @@ public class UnitOfWorkTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         var userInSecond = await secondRequest.Users.SingleAsync(user => user.Id == userId);
 
         userInFirst.Update("Primeira Alteração", userInFirst.Email, userInFirst.Password);
-        await new UnitOfWork(firstRequest).CommitAsync();
+        await CreateUnitOfWork(firstRequest).CommitAsync();
 
         userInSecond.Update("Segunda Alteração", userInSecond.Email, userInSecond.Password);
-        var exception = await Should.ThrowAsync<ConflictException>(() => new UnitOfWork(secondRequest).CommitAsync());
+        var exception = await Should.ThrowAsync<ConflictException>(() => CreateUnitOfWork(secondRequest).CommitAsync());
 
-        exception.Message.ShouldBe(ResourcesMessageException.CONCURRENCY_CONFLICT);
+        exception.Message.ShouldBe(ResourcesMessageException.PERSISTENCE_CONCURRENCY_CONFLICT);
         await using var verificationContext = fixture.CreateDbContext();
         (await verificationContext.Users.AsNoTracking().SingleAsync(user => user.Id == userId))
             .Name.ShouldBe("Primeira Alteração");
@@ -53,7 +54,7 @@ public class UnitOfWorkTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
     {
         var userId = await SaveUser();
         await using var dbContext = fixture.CreateDbContext();
-        var unitOfWork = new UnitOfWork(dbContext);
+        var unitOfWork = CreateUnitOfWork(dbContext);
         var user = await dbContext.Users.SingleAsync(item => item.Id == userId);
 
         user.Update("Name Intermediário", user.Email, user.Password);
@@ -66,9 +67,9 @@ public class UnitOfWorkTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
             .Name.ShouldBe("Name Final");
     }
 
-    [Fact(DisplayName = nameof(Deve_LancarValidacao_Quando_DoisUsuariosForemCadastradosComOMesmoEmailAoMesmoTempo))]
+    [Fact(DisplayName = nameof(Deve_LancarConflito_Quando_DoisUsuariosForemCadastradosComOMesmoEmailAoMesmoTempo))]
     [Trait("Infrastructure", "UnitOfWork - Concorrência")]
-    public async Task Deve_LancarValidacao_Quando_DoisUsuariosForemCadastradosComOMesmoEmailAoMesmoTempo()
+    public async Task Deve_LancarConflito_Quando_DoisUsuariosForemCadastradosComOMesmoEmailAoMesmoTempo()
     {
         const string sharedEmail = "shared.email@example.com";
         await using var cleanContext = await fixture.CreateCleanDbContextAsync();
@@ -77,13 +78,36 @@ public class UnitOfWorkTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         firstRequest.Users.Add(UserBuilder.Build(email: sharedEmail));
         secondRequest.Users.Add(UserBuilder.Build(email: sharedEmail));
 
-        await new UnitOfWork(firstRequest).CommitAsync();
+        await CreateUnitOfWork(firstRequest).CommitAsync();
         var exception =
-            await Should.ThrowAsync<ErrorOnValidationException>(() => new UnitOfWork(secondRequest).CommitAsync());
+            await Should.ThrowAsync<ConflictException>(() => CreateUnitOfWork(secondRequest).CommitAsync());
 
-        exception.GetErrorMessages().ShouldBe([ResourcesMessageException.USER_ACTIVE_EMAIL_EXISTS]);
+        exception.Code.ShouldBe(RequestErrors.UniqueViolation);
         await using var verificationContext = fixture.CreateDbContext();
         (await verificationContext.Users.CountAsync(user => user.Email == sharedEmail)).ShouldBe(1);
+    }
+
+    [Fact(DisplayName = nameof(Deve_LancarConflito_Quando_IndiceUnicoForViolado))]
+    [Trait("Infrastructure", "UnitOfWork - Índice único")]
+    public async Task Deve_LancarConflito_Quando_IndiceUnicoForViolado()
+    {
+        const string repeatedName = "Name Repetido";
+        await using var dbContext = await fixture.CreateCleanDbContextAsync();
+        await dbContext.Database.ExecuteSqlRawAsync("CREATE UNIQUE INDEX ix_test_users_name ON users (name);");
+        try
+        {
+            dbContext.Users.Add(UserBuilder.Build(name: repeatedName));
+            dbContext.Users.Add(UserBuilder.Build(name: repeatedName));
+
+            var exception = await Should.ThrowAsync<ConflictException>(() => CreateUnitOfWork(dbContext).CommitAsync());
+
+            exception.Code.ShouldBe(RequestErrors.UniqueViolation);
+        }
+        finally
+        {
+            await using var cleanup = fixture.CreateDbContext();
+            await cleanup.Database.ExecuteSqlRawAsync("DROP INDEX ix_test_users_name;");
+        }
     }
 
     private async Task<Guid> SaveUser()
@@ -94,4 +118,6 @@ public class UnitOfWorkTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         await dbContext.SaveChangesAsync();
         return user.Id;
     }
+
+    private static UnitOfWork CreateUnitOfWork(KanriDbContext dbContext) => new(dbContext);
 }

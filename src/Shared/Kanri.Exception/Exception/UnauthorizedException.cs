@@ -2,7 +2,7 @@ using System.Net;
 
 namespace Kanri.Exception.Exception;
 
-public class UnauthorizedException(string message, string code) : KanriException(message, code)
+public class UnauthorizedException(string code, string message) : KanriException(code, message)
 {
     public override HttpStatusCode GetStatusCode()
     {

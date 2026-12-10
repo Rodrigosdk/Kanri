@@ -119,7 +119,7 @@ public class AuthenticationTests(KanriApplicationFactory factory) : BaseIntegrat
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
         problem.GetProperty("errors").EnumerateArray()
             .Select(error => error.GetString())
-            .ShouldBe([ResourcesMessageException.AUTHENTICATION_REQUIRED]);
+            .ShouldBe([ResourcesMessageException.AUTH_UNAUTHENTICATED]);
         problem.GetProperty("traceId").GetString().ShouldNotBeNullOrWhiteSpace();
         problem.GetProperty("code").GetString().ShouldBe(AuthErrors.AuthUnauthenticated);
         foreach (var unused in new[] { "status", "type", "title", "instance" })

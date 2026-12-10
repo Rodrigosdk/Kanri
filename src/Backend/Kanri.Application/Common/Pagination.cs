@@ -3,21 +3,24 @@ using Kanri.Communication.Requests;
 using Kanri.Communication.Responses;
 using Kanri.Domain.Repositories;
 using Kanri.Exception;
+using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Application.Common;
 
 internal static class Pagination
 {
-    public static List<string> Validate(RequestPaginationJson request)
+    public static List<FieldError> Validate(RequestPaginationJson request)
     {
-        var errors = new List<string>();
+        var errors = new List<FieldError>();
 
         if (request.Page < 1)
-            errors.Add(ResourcesMessageException.INVALID_PAGE);
+            errors.Add(new FieldError(nameof(request.Page), RequestErrors.PageInvalid, ResourcesMessageException.PAGINATION_PAGE_INVALID));
 
         if (request.PageSize is < 1 or > RequestPaginationJson.MaxPageSize)
-            errors.Add(string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.INVALID_PAGE_SIZE,
-                RequestPaginationJson.MaxPageSize));
+            errors.Add(new FieldError(nameof(request.PageSize), RequestErrors.PageSizeInvalid,
+                string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.PAGINATION_PAGE_SIZE_INVALID,
+                    RequestPaginationJson.MaxPageSize)));
 
         return errors;
     }

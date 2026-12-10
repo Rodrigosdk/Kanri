@@ -3,6 +3,7 @@ using Kanri.Communication.Requests;
 using Kanri.Domain.Repositories;
 using Kanri.Exception;
 using Shouldly;
+using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Application.Tests.Common;
 
@@ -26,7 +27,7 @@ public class PaginationTests
     {
         var errors = Pagination.Validate(new RequestPaginationJson { Page = page });
 
-        errors.ShouldBe([ResourcesMessageException.INVALID_PAGE]);
+        errors.ShouldHaveSingleItem().Code.ShouldBe(RequestErrors.PageInvalid);
     }
 
     [Theory(DisplayName = nameof(Deve_RetornarErro_Quando_TamanhoDaPaginaEstiverForaDoLimite))]
@@ -37,7 +38,7 @@ public class PaginationTests
     {
         var errors = Pagination.Validate(new RequestPaginationJson { PageSize = pageSize });
 
-        errors.ShouldHaveSingleItem()
+        errors.ShouldHaveSingleItem().Message
             .ShouldContain(RequestPaginationJson.MaxPageSize.ToString(System.Globalization.CultureInfo.CurrentCulture));
     }
 

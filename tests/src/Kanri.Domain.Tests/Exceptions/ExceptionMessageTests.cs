@@ -1,87 +1,83 @@
 using System.Net;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
-using Shouldly;
 using Kanri.Exception.Exception.Errors;
+using Shouldly;
 
 namespace Kanri.Domain.Tests.Exceptions;
 
 public class ExceptionMessageTests
 {
-    [Fact(DisplayName = nameof(Deve_ReunirTodosOsErrosNaMensagem_Quando_ValidacaoTiverVariosErros))]
+    [Fact(DisplayName = nameof(Deve_ExporErrosPorCampoEMensagens_Quando_ValidacaoTiverErrosDeCampo))]
     [Trait("Domain", "Exceções - ErrorOnValidationException")]
-    public void Deve_ReunirTodosOsErrosNaMensagem_Quando_ValidacaoTiverVariosErros()
+    public void Deve_ExporErrosPorCampoEMensagens_Quando_ValidacaoTiverErrosDeCampo()
     {
-        List<string> errors = [ResourcesMessageException.INVALID_REQUEST, ResourcesMessageException.INVALID_EMAIL];
+        List<FieldError> fieldErrors =
+        [
+            new("Email", UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID),
+            new("Password", UserErrors.PasswordRequired, ResourcesMessageException.USER_PASSWORD_REQUIRED)
+        ];
 
-        var exception = new ErrorOnValidationException(errors);
+        var exception = new ErrorOnValidationException(fieldErrors);
 
+        exception.FieldErrors.ShouldBe(fieldErrors);
+        exception.GetErrorMessages().ShouldBe(
+            [ResourcesMessageException.USER_EMAIL_INVALID, ResourcesMessageException.USER_PASSWORD_REQUIRED]);
         exception.Message.ShouldBe(
-            $"{ResourcesMessageException.INVALID_REQUEST}; {ResourcesMessageException.INVALID_EMAIL}");
-        exception.GetErrorMessages().ShouldBe(errors);
+            $"{ResourcesMessageException.USER_EMAIL_INVALID}; {ResourcesMessageException.USER_PASSWORD_REQUIRED}");
         exception.Code.ShouldBe(RequestErrors.ValidationFailed);
+        exception.GetStatusCode().ShouldBe(HttpStatusCode.BadRequest);
     }
 
-    [Fact(DisplayName = nameof(Deve_UsarOErroComoMensagem_Quando_ValidacaoTiverUmErro))]
-    [Trait("Domain", "Exceções - ErrorOnValidationException")]
-    public void Deve_UsarOErroComoMensagem_Quando_ValidacaoTiverUmErro()
-    {
-        var exception = new ErrorOnValidationException(ResourcesMessageException.INVALID_EMAIL);
-
-        exception.Message.ShouldBe(ResourcesMessageException.INVALID_EMAIL);
-        exception.GetErrorMessages().ShouldBe([ResourcesMessageException.INVALID_EMAIL]);
-    }
-
-    [Fact(DisplayName = nameof(Deve_ExporAMensagem_Quando_RecursoNaoForEncontrado))]
+    [Fact(DisplayName = nameof(Deve_ResolverAMensagemPeloCodigo_Quando_RecursoNaoForEncontrado))]
     [Trait("Domain", "Exceções - NotFoundException")]
-    public void Deve_ExporAMensagem_Quando_RecursoNaoForEncontrado()
+    public void Deve_ResolverAMensagemPeloCodigo_Quando_RecursoNaoForEncontrado()
     {
-        var exception = new NotFoundException(ResourcesMessageException.USER_NOT_FOUND, UserErrors.UserNotFound);
+        var exception = new NotFoundException(UserErrors.UserNotFound, ResourcesMessageException.USER_NOT_FOUND);
 
         exception.Message.ShouldBe(ResourcesMessageException.USER_NOT_FOUND);
         exception.Code.ShouldBe(UserErrors.UserNotFound);
+        exception.GetStatusCode().ShouldBe(HttpStatusCode.NotFound);
     }
 
-    [Fact(DisplayName = nameof(Deve_ExporAMensagem_Quando_HouverConflito))]
+    [Fact(DisplayName = nameof(Deve_ResolverAMensagemPeloCodigo_Quando_HouverConflito))]
     [Trait("Domain", "Exceções - ConflictException")]
-    public void Deve_ExporAMensagem_Quando_HouverConflito()
+    public void Deve_ResolverAMensagemPeloCodigo_Quando_HouverConflito()
     {
-        var exception = new ConflictException(ResourcesMessageException.CONCURRENCY_CONFLICT,
-            RequestErrors.ConcurrencyConflict);
+        var exception = new ConflictException(UserErrors.UserEmailTaken, ResourcesMessageException.USER_EMAIL_TAKEN);
 
-        exception.Message.ShouldBe(ResourcesMessageException.CONCURRENCY_CONFLICT);
-        exception.Code.ShouldBe(RequestErrors.ConcurrencyConflict);
+        exception.Message.ShouldBe(ResourcesMessageException.USER_EMAIL_TAKEN);
+        exception.GetStatusCode().ShouldBe(HttpStatusCode.Conflict);
     }
 
-    [Fact(DisplayName = nameof(Deve_ExporAMensagem_Quando_RegraDeDominioForViolada))]
+    [Fact(DisplayName = nameof(Deve_Responder422_Quando_RegraDeDominioForViolada))]
     [Trait("Domain", "Exceções - DomainRuleException")]
-    public void Deve_ExporAMensagem_Quando_RegraDeDominioForViolada()
+    public void Deve_Responder422_Quando_RegraDeDominioForViolada()
     {
-        var exception = new DomainRuleException(ResourcesMessageException.INVALID_EMAIL, UserErrors.EmailInvalid);
+        var exception = new DomainRuleException(UserErrors.EmailInvalid, ResourcesMessageException.USER_EMAIL_INVALID);
 
-        exception.Message.ShouldBe(ResourcesMessageException.INVALID_EMAIL);
-        exception.Code.ShouldBe(UserErrors.EmailInvalid);
+        exception.Message.ShouldBe(ResourcesMessageException.USER_EMAIL_INVALID);
         exception.GetStatusCode().ShouldBe(HttpStatusCode.UnprocessableContent);
     }
 
-    [Fact(DisplayName = nameof(Deve_ExporAMensagem_Quando_AcessoNaoForAutorizado))]
+    [Fact(DisplayName = nameof(Deve_ResolverAMensagemPeloCodigo_Quando_AcessoNaoForAutorizado))]
     [Trait("Domain", "Exceções - UnauthorizedException")]
-    public void Deve_ExporAMensagem_Quando_AcessoNaoForAutorizado()
+    public void Deve_ResolverAMensagemPeloCodigo_Quando_AcessoNaoForAutorizado()
     {
-        var exception = new UnauthorizedException(ResourcesMessageException.USER_INVALID_CREDENTIALS,
-            AuthErrors.AuthInvalidCredentials);
+        var exception = new UnauthorizedException(AuthErrors.AuthInvalidCredentials, ResourcesMessageException.AUTH_INVALID_CREDENTIALS);
 
-        exception.Message.ShouldBe(ResourcesMessageException.USER_INVALID_CREDENTIALS);
-        exception.Code.ShouldBe(AuthErrors.AuthInvalidCredentials);
+        exception.Message.ShouldBe(ResourcesMessageException.AUTH_INVALID_CREDENTIALS);
+        exception.GetStatusCode().ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Fact(DisplayName = nameof(Deve_UsarCodigoDePermissaoNegada_Quando_AcessoForProibido))]
     [Trait("Domain", "Exceções - ForbiddenException")]
     public void Deve_UsarCodigoDePermissaoNegada_Quando_AcessoForProibido()
     {
-        var exception = new ForbiddenException(ResourcesMessageException.INVALID_REQUEST);
+        var exception = new ForbiddenException();
 
         exception.Code.ShouldBe(AuthErrors.AuthForbidden);
+        exception.Message.ShouldBe(ResourcesMessageException.AUTH_FORBIDDEN);
         exception.GetStatusCode().ShouldBe(HttpStatusCode.Forbidden);
     }
 }

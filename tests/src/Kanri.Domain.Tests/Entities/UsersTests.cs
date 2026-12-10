@@ -60,7 +60,7 @@ public class UsersTests
     {
         var exception = Should.Throw<DomainRuleException>(() => UserBuilder.BuildToCreate(email: email));
 
-        exception.Message.ShouldBe(ResourcesMessageException.INVALID_EMAIL);
+        exception.Message.ShouldBe(ResourcesMessageException.USER_EMAIL_INVALID);
     }
 
     [Theory(DisplayName = nameof(Deve_LancarExcecao_Quando_SenhaForVazia))]
