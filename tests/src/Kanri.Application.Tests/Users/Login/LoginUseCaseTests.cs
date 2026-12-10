@@ -25,9 +25,9 @@ public class LoginUseCaseTests
 
         var result = await useCase.ExecuteAsync(RequestLoginJsonBuilder.Build(user.Email, password));
 
-        result.Nome.ShouldBe(user.Name);
+        result.Name.ShouldBe(user.Name);
         result.Token.ShouldBe(AccessTokenGeneratorBuilder.TokenFor(user.Id));
-        result.ExpiraEm.ShouldBe(AccessTokenGeneratorBuilder.ExpiresAt);
+        result.ExpiresAt.ShouldBe(AccessTokenGeneratorBuilder.ExpiresAt);
     }
 
     [Fact(DisplayName = nameof(Deve_RetornarToken_Quando_EmailTiverMaiusculasOuEspacos))]

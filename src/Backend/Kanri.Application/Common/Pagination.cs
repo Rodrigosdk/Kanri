@@ -12,10 +12,10 @@ internal static class Pagination
     {
         var errors = new List<string>();
 
-        if (request.Pagina < 1)
+        if (request.Page < 1)
             errors.Add(ResourcesMessageException.INVALID_PAGE);
 
-        if (request.TamanhoPagina is < 1 or > RequestPaginationJson.MaxPageSize)
+        if (request.PageSize is < 1 or > RequestPaginationJson.MaxPageSize)
             errors.Add(string.Format(CultureInfo.CurrentCulture, ResourcesMessageException.INVALID_PAGE_SIZE,
                 RequestPaginationJson.MaxPageSize));
 
@@ -27,10 +27,10 @@ internal static class Pagination
         RequestPaginationJson request,
         Func<TEntity, TResponse> map) => new()
     {
-        Itens = page.Items.Select(map).ToList(),
-        Pagina = request.Pagina,
-        TamanhoPagina = request.TamanhoPagina,
-        TotalItens = page.TotalCount,
-        TotalPaginas = (int)Math.Ceiling(page.TotalCount / (double)request.TamanhoPagina)
+        Items = page.Items.Select(map).ToList(),
+        Page = request.Page,
+        PageSize = request.PageSize,
+        TotalItems = page.TotalCount,
+        TotalPages = (int)Math.Ceiling(page.TotalCount / (double)request.PageSize)
     };
 }

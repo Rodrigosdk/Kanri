@@ -18,7 +18,7 @@ public class GetUserProfileUseCaseTests
 
         var result = await CreateUseCase(user).ExecuteAsync(user.Id);
 
-        result.Nome.ShouldBe(user.Name);
+        result.Name.ShouldBe(user.Name);
         result.Email.ShouldBe(user.Email);
     }
 

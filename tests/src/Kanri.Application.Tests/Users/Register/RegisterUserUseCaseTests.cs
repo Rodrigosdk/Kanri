@@ -25,7 +25,7 @@ public class RegisterUserUseCaseTests
         var result = await useCase.ExecuteAsync(request);
 
         result.ShouldNotBeNull();
-        result.Nome.ShouldBe(request.Nome);
+        result.Name.ShouldBe(request.Name);
     }
 
     [Fact(DisplayName = nameof(Deve_LancarValidacao_Quando_JaExistirUsuarioAtivoComMesmoEmail))]

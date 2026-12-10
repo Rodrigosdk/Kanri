@@ -30,30 +30,30 @@ internal class RegisterUserUseCase(
             throw new ErrorOnValidationException(ResourcesMessageException.USER_ACTIVE_EMAIL_EXISTS);
         }
 
-        var user = User.Create(request.Nome, email, passwordHashing.HashPassword(request.Senha));
+        var user = User.Create(request.Name, email, passwordHashing.HashPassword(request.Password));
 
         await usersWriteOnlyRepository.AddAsync(user);
         await unitOfWork.CommitAsync(cancellationToken);
         logger.UserRegistered(user.Id);
 
-        return new ResponseRegisteredUserJson { Nome = request.Nome };
+        return new ResponseRegisteredUserJson { Name = request.Name };
     }
 
     private static void Validate(RequestUserJson request)
     {
         var errors = new List<string>();
 
-        if (string.IsNullOrWhiteSpace(request.Nome))
+        if (string.IsNullOrWhiteSpace(request.Name))
             errors.Add(ResourcesMessageException.USER_NAME_REQUIRED);
-        else if (FieldLimits.Exceeds(request.Nome, FieldLimits.UserName))
+        else if (FieldLimits.Exceeds(request.Name, FieldLimits.UserName))
             errors.Add(FieldLimits.UserNameTooLong);
 
         if (!EmailValidator.IsValid(request.Email))
             errors.Add(ResourcesMessageException.INVALID_EMAIL);
 
-        if (string.IsNullOrWhiteSpace(request.Senha))
+        if (string.IsNullOrWhiteSpace(request.Password))
             errors.Add(ResourcesMessageException.USER_PASSWORD_REQUIRED);
-        else if (request.Senha.Length < FieldLimits.UserPasswordMinLength)
+        else if (request.Password.Length < FieldLimits.UserPasswordMinLength)
             errors.Add(FieldLimits.UserPasswordTooShort);
 
         if (errors.Count > 0)

@@ -10,18 +10,18 @@ namespace Kanri.Api.IntegrationTests.Support;
 // Endpoints que existem só nos testes, para exercitar o pipeline de erros e de localização
 // sem depender dos recursos de negócio do projeto
 [ApiController]
-[Route("api/teste")]
+[Route("api/v1/_test")]
 [SuppressMessage("Performance", "CA1822", Justification = "Ações de controller não podem ser estáticas")]
 public class TestController : ControllerBase
 {
-    public const string ThrowUri = "/api/teste/erro";
-    public const string ValidationUri = "/api/teste/validacao";
-    public const string BodyUri = "/api/teste/corpo";
+    public const string ThrowUri = "/api/v1/_test/error";
+    public const string ValidationUri = "/api/v1/_test/validation";
+    public const string BodyUri = "/api/v1/_test/body";
 
-    [HttpGet("erro")]
+    [HttpGet("error")]
     public IActionResult Throw([FromServices] ExceptionToThrow exceptionToThrow) => throw exceptionToThrow.Exception;
 
-    [HttpGet("validacao")]
+    [HttpGet("validation")]
     public IActionResult Validation() => throw new ErrorOnValidationException(
     [
         ResourcesMessageException.INVALID_EMAIL,
@@ -29,7 +29,7 @@ public class TestController : ControllerBase
             RequestPaginationJson.MaxPageSize)
     ]);
 
-    [HttpPost("corpo")]
+    [HttpPost("body")]
     public IActionResult Body([FromBody] TestBody body) => Ok(body);
 }
 
@@ -40,5 +40,5 @@ public sealed class ExceptionToThrow(System.Exception exception)
 
 public sealed class TestBody
 {
-    public int Quantidade { get; set; }
+    public int Quantity { get; set; }
 }

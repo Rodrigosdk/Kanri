@@ -22,10 +22,10 @@ public class RegisterUserTests(KanriApplicationFactory factory) : UsersTestBase(
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
         var saved = await FindActiveByEmail(request.Email.ToLowerInvariant());
         saved.Active.ShouldBeTrue();
-        saved.Name.ShouldBe(request.Nome.Trim());
+        saved.Name.ShouldBe(request.Name.Trim());
         saved.Email.ShouldBe(request.Email.ToLowerInvariant());
-        saved.Password.ShouldNotBe(request.Senha);
-        new Argon2PasswordHasher().VerifyPassword(request.Senha, saved.Password).ShouldBeTrue();
+        saved.Password.ShouldNotBe(request.Password);
+        new Argon2PasswordHasher().VerifyPassword(request.Password, saved.Password).ShouldBeTrue();
     }
 
     [Fact(DisplayName = nameof(Deve_NaoExporASenha_Quando_Cadastrar))]
@@ -38,8 +38,8 @@ public class RegisterUserTests(KanriApplicationFactory factory) : UsersTestBase(
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
         var body = await response.Content.ReadAsStringAsync();
-        body.ShouldNotContain(request.Senha);
-        body.ShouldNotContain("senha", Case.Insensitive);
+        body.ShouldNotContain(request.Password);
+        body.ShouldNotContain("password", Case.Insensitive);
     }
 
     [Fact(DisplayName = nameof(Deve_RetornarBadRequestSemGravar_Quando_EmailJaEstiverEmUso))]
@@ -64,7 +64,7 @@ public class RegisterUserTests(KanriApplicationFactory factory) : UsersTestBase(
         var inactiveUserId = await RegisterAndDeactivate(original);
 
         var response = await PostWithoutToken(RegisterUri,
-            RequestUserJsonBuilder.Build(email: original.Email, password: original.Senha));
+            RequestUserJsonBuilder.Build(email: original.Email, password: original.Password));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
         var email = original.Email.ToLowerInvariant();

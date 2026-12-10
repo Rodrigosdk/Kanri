@@ -73,12 +73,12 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
     [Trait("Integration", "Erros - Formato único")]
     public async Task Deve_RetornarListaDeErros_Quando_CorpoDaRequisicaoForMalformado()
     {
-        using var body = new StringContent("{ \"quantidade\": \"não é número\" ", Encoding.UTF8, "application/json");
+        using var body = new StringContent("{ \"quantity\": \"não é número\" ", Encoding.UTF8, "application/json");
 
         var response = await factory.CreateClient().PostAsync(TestController.BodyUri, body);
 
         var problem = await ShouldBeProblem(response, HttpStatusCode.BadRequest);
-        Errors(problem).ShouldContain(error => error.Contains("quantidade"));
+        Errors(problem).ShouldContain(error => error.Contains("quantity"));
         ShouldHaveCode(problem, RequestErrors.RequestMalformed);
     }
 
@@ -86,7 +86,7 @@ public class ErrorResponseTests(KanriApplicationFactory factory) : IClassFixture
     [Trait("Integration", "Erros - Formato único")]
     public async Task Deve_RetornarProblemDetails_Quando_RotaNaoExistir()
     {
-        var response = await factory.CreateClient().GetAsync("/api/rota-inexistente");
+        var response = await factory.CreateClient().GetAsync("/api/v1/nao-existe");
 
         // Erro gerado pelo próprio ASP.NET: corpo padrão, ainda sem "code" (CA12 da KNR-004)
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);

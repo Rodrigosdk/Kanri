@@ -9,10 +9,10 @@ namespace Kanri.Api.Controllers;
 
 [ApiController]
 [AllowAnonymous]
-[Route("api/autenticacao")]
+[Route("api/v1/auth")]
 public class AuthenticationController : ControllerBase
 {
-    [HttpPost("registrar")]
+    [HttpPost("register")]
     [ProducesResponseType<ResponseRegisteredUserJson>(StatusCodes.Status201Created)]
     [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status409Conflict)]
@@ -26,7 +26,7 @@ public class AuthenticationController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
-    [HttpPost("entrar")]
+    [HttpPost("login")]
     [ProducesResponseType<ResponseLoginJson>(StatusCodes.Status200OK)]
     [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status401Unauthorized)]

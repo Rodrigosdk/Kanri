@@ -10,6 +10,6 @@ public static class RequestLoginJsonBuilder
         string? password = null) =>
         new Faker<RequestLoginJson>()
             .RuleFor(request => request.Email, f => email ?? f.Internet.Email())
-            .RuleFor(request => request.Senha, f => password ?? f.Internet.Password(length: 12, prefix: "Aa1!"))
+            .RuleFor(request => request.Password, f => password ?? f.Internet.Password(length: 12, prefix: "Aa1!"))
             .Generate();
 }

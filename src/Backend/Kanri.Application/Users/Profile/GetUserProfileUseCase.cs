@@ -13,6 +13,6 @@ internal class GetUserProfileUseCase(IUsersReadOnlyRepository usersReadOnlyRepos
         var user = await usersReadOnlyRepository.GetByIdAsync(userId, cancellationToken)
                    ?? throw new NotFoundException(ResourcesMessageException.USER_NOT_FOUND, UserErrors.UserNotFound);
 
-        return new ResponseUserProfileJson { Nome = user.Name, Email = user.Email };
+        return new ResponseUserProfileJson { Name = user.Name, Email = user.Email };
     }
 }

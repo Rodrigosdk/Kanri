@@ -6,10 +6,10 @@ using Kanri.Communication.Responses;
 namespace Kanri.Api.Controllers;
 
 [ApiController]
-[Route("api/usuarios")]
+[Route("api/v1/auth")]
 public class UsersController : ControllerBase
 {
-    [HttpGet("perfil")]
+    [HttpGet("me")]
     [ProducesResponseType<ResponseUserProfileJson>(StatusCodes.Status200OK)]
     [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ResponseErrorJson>(StatusCodes.Status404NotFound)]

@@ -7,7 +7,7 @@ namespace Kanri.Api.Controllers;
 
 [ApiController]
 [AllowAnonymous]
-[Route("system")]
+[Route("api/v1/system")]
 public class SystemController : ControllerBase
 {
     [HttpGet("info")]

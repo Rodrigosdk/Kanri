@@ -56,14 +56,14 @@ public class UnitOfWorkTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         var unitOfWork = new UnitOfWork(dbContext);
         var user = await dbContext.Users.SingleAsync(item => item.Id == userId);
 
-        user.Update("Nome Intermediário", user.Email, user.Password);
+        user.Update("Name Intermediário", user.Email, user.Password);
         await unitOfWork.CommitAsync();
-        user.Update("Nome Final", user.Email, user.Password);
+        user.Update("Name Final", user.Email, user.Password);
         await unitOfWork.CommitAsync();
 
         await using var verificationContext = fixture.CreateDbContext();
         (await verificationContext.Users.AsNoTracking().SingleAsync(item => item.Id == userId))
-            .Name.ShouldBe("Nome Final");
+            .Name.ShouldBe("Name Final");
     }
 
     [Fact(DisplayName = nameof(Deve_LancarValidacao_Quando_DoisUsuariosForemCadastradosComOMesmoEmailAoMesmoTempo))]

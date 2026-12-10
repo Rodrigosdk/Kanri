@@ -27,11 +27,11 @@ internal class LoginUseCase(
             cancellationToken);
         if (user is null)
         {
-            passwordHashing.HashPassword(request.Senha);
+            passwordHashing.HashPassword(request.Password);
             throw InvalidCredentials();
         }
 
-        if (!passwordHashing.VerifyPassword(request.Senha, user.Password))
+        if (!passwordHashing.VerifyPassword(request.Password, user.Password))
         {
             throw InvalidCredentials();
         }
@@ -41,9 +41,9 @@ internal class LoginUseCase(
 
         return new ResponseLoginJson
         {
-            Nome = user.Name,
+            Name = user.Name,
             Token = accessToken.Token,
-            ExpiraEm = accessToken.ExpiresAt
+            ExpiresAt = accessToken.ExpiresAt
         };
     }
 
@@ -60,7 +60,7 @@ internal class LoginUseCase(
         if (string.IsNullOrWhiteSpace(request.Email))
             errors.Add(ResourcesMessageException.INVALID_EMAIL);
 
-        if (string.IsNullOrWhiteSpace(request.Senha))
+        if (string.IsNullOrWhiteSpace(request.Password))
             errors.Add(ResourcesMessageException.USER_PASSWORD_REQUIRED);
 
         if (errors.Count > 0)

@@ -13,7 +13,7 @@ public class PaginationTests
     public void Deve_NaoRetornarErros_Quando_PaginacaoForValida()
     {
         var errors = Pagination.Validate(new RequestPaginationJson
-            { Pagina = 1, TamanhoPagina = RequestPaginationJson.MaxPageSize });
+            { Page = 1, PageSize = RequestPaginationJson.MaxPageSize });
 
         errors.ShouldBeEmpty();
     }
@@ -24,7 +24,7 @@ public class PaginationTests
     [InlineData(-1)]
     public void Deve_RetornarErro_Quando_PaginaForMenorQueUm(int page)
     {
-        var errors = Pagination.Validate(new RequestPaginationJson { Pagina = page });
+        var errors = Pagination.Validate(new RequestPaginationJson { Page = page });
 
         errors.ShouldBe([ResourcesMessageException.INVALID_PAGE]);
     }
@@ -35,7 +35,7 @@ public class PaginationTests
     [InlineData(RequestPaginationJson.MaxPageSize + 1)]
     public void Deve_RetornarErro_Quando_TamanhoDaPaginaEstiverForaDoLimite(int pageSize)
     {
-        var errors = Pagination.Validate(new RequestPaginationJson { TamanhoPagina = pageSize });
+        var errors = Pagination.Validate(new RequestPaginationJson { PageSize = pageSize });
 
         errors.ShouldHaveSingleItem()
             .ShouldContain(RequestPaginationJson.MaxPageSize.ToString(System.Globalization.CultureInfo.CurrentCulture));
@@ -46,14 +46,14 @@ public class PaginationTests
     public void Deve_CalcularTotalDePaginas_Quando_ConverterParaResposta()
     {
         var page = new PagedResult<int>([1, 2], 41);
-        var request = new RequestPaginationJson { Pagina = 2, TamanhoPagina = 20 };
+        var request = new RequestPaginationJson { Page = 2, PageSize = 20 };
 
         var response = Pagination.ToResponse(page, request, item => item * 10);
 
-        response.Itens.ShouldBe([10, 20]);
-        response.Pagina.ShouldBe(2);
-        response.TamanhoPagina.ShouldBe(20);
-        response.TotalItens.ShouldBe(41);
-        response.TotalPaginas.ShouldBe(3);
+        response.Items.ShouldBe([10, 20]);
+        response.Page.ShouldBe(2);
+        response.PageSize.ShouldBe(20);
+        response.TotalItems.ShouldBe(41);
+        response.TotalPages.ShouldBe(3);
     }
 }

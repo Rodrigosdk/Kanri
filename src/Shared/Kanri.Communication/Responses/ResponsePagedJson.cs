@@ -2,9 +2,9 @@ namespace Kanri.Communication.Responses;
 
 public class ResponsePagedJson<T>
 {
-    public IReadOnlyList<T> Itens { get; set; } = [];
-    public int Pagina { get; set; }
-    public int TamanhoPagina { get; set; }
-    public int TotalItens { get; set; }
-    public int TotalPaginas { get; set; }
+    public IReadOnlyList<T> Items { get; set; } = [];
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public int TotalItems { get; set; }
+    public int TotalPages { get; set; }
 }
