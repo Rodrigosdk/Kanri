@@ -20,7 +20,7 @@ public class FieldLimitsTests
     [Trait("Domain", "FieldLimits - Exceeds")]
     public void Deve_Exceder_Quando_ValorPassarDoLimite()
     {
-        FieldLimits.Exceeds("aaaaaa", 5).ShouldBeTrue();
+            FieldLimits.Exceeds("aaaaaa", 5).ShouldBeTrue();
     }
 
     [Fact(DisplayName = nameof(Deve_InformarOLimiteNaMensagem_Quando_NomeDoUsuarioForLongoDemais))]
