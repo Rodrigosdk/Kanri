@@ -1,11 +1,10 @@
 using CommonTestUtilities.Security;
+using Kanri.Infrastructure.Configuration;
+using Kanri.Infrastructure.DataAccess;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
-using Kanri.Exception;
-using Kanri.Infrastructure.Configuration;
-using Kanri.Infrastructure.DataAccess;
 using Shouldly;
 
 namespace Kanri.Infrastructure.Tests.Configuration;

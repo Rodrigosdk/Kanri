@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
-using Microsoft.Extensions.DependencyInjection;
 using Kanri.Application.Users.Login;
 using Kanri.Application.Users.Profile;
 using Kanri.Application.Users.Register;
+using Microsoft.Extensions.DependencyInjection;
 
 [assembly: InternalsVisibleTo("Kanri.Application.Tests")]
 

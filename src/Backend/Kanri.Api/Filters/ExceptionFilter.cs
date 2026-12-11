@@ -1,12 +1,12 @@
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
 using Kanri.Api.Logging;
 using Kanri.Api.Observability;
 using Kanri.Communication.Responses;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
 using Kanri.Exception.Exception.Errors;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Kanri.Api.Filters;
 

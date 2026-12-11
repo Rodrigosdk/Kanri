@@ -1,9 +1,8 @@
 using Kanri.Application.Common;
 using Kanri.Communication.Requests;
 using Kanri.Domain.Repositories;
-using Kanri.Exception;
-using Shouldly;
 using Kanri.Exception.Exception.Errors;
+using Shouldly;
 
 namespace Kanri.Application.Tests.Common;
 
@@ -14,7 +13,7 @@ public class PaginationTests
     public void Deve_NaoRetornarErros_Quando_PaginacaoForValida()
     {
         var errors = Pagination.Validate(new RequestPaginationJson
-            { Page = 1, PageSize = RequestPaginationJson.MaxPageSize });
+        { Page = 1, PageSize = RequestPaginationJson.MaxPageSize });
 
         errors.ShouldBeEmpty();
     }

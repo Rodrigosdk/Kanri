@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using CommonTestUtilities.Requests;
-using Microsoft.EntityFrameworkCore;
 using Kanri.Communication.Requests;
 using Kanri.Domain.Validations;
 using Kanri.Exception;
 using Kanri.Exception.Exception.Errors;
 using Kanri.Infrastructure.Security.PasswordHashing;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace Kanri.Api.IntegrationTests.Users.Register;
@@ -122,11 +122,13 @@ public class RegisterUserTests(KanriApplicationFactory factory) : UsersTestBase(
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         var email = request.Email.ToLowerInvariant();
+        if (DbContext.Users == null) return Guid.Empty;
         var user = await DbContext.Users.SingleAsync(item => item.Email == email);
         user.Deactivate();
         await DbContext.SaveChangesAsync();
         DbContext.ChangeTracker.Clear();
 
         return user.Id;
+
     }
 }

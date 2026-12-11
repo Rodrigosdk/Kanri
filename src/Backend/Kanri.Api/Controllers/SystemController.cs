@@ -14,11 +14,11 @@ public class SystemController : ControllerBase
     public ActionResult<ResponseSystemInfoJson> Info([FromServices] IHostEnvironment env)
     {
         return Ok(new ResponseSystemInfoJson()
-            {
-                Name = env.ApplicationName,
-                InformationalVersion = env.GetApplicationVersion(),
-                Version = env.EnvironmentName
-            }
+        {
+            Name = env.ApplicationName,
+            InformationalVersion = env.GetApplicationVersion(),
+            Version = env.EnvironmentName
+        }
 
         );
     }

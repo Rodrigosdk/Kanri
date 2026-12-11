@@ -1,9 +1,9 @@
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Kanri.Domain.Repositories;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
 using Kanri.Exception.Exception.Errors;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Kanri.Infrastructure.DataAccess;
 
@@ -22,7 +22,7 @@ internal class UnitOfWork(KanriDbContext dbContext) : IUnitOfWork
                 ResourcesMessageException.PERSISTENCE_CONCURRENCY_CONFLICT);
         }
         catch (DbUpdateException exception) when (exception.InnerException is PostgresException
-                   { SqlState: PostgresErrorCodes.UniqueViolation })
+        { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             // Rede de segurança: o caso de uso deveria ter checado a duplicidade antes de gravar
             throw new ConflictException(RequestErrors.UniqueViolation, ResourcesMessageException.PERSISTENCE_UNIQUE_VIOLATION);

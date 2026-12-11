@@ -1,12 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using CommonTestUtilities.Requests;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 using Kanri.Communication.Requests;
 using Kanri.Communication.Responses;
 using Kanri.Exception;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Shouldly;
 
 namespace Kanri.Api.IntegrationTests.Users.Login;
@@ -63,8 +63,12 @@ public class LoginTests(KanriApplicationFactory factory) : UsersTestBase(factory
     public async Task Deve_RetornarNaoAutorizado_Quando_UsuarioEstiverInativo()
     {
         var (userId, registration) = await RegisterUser();
-        var user = await DbContext.Users.SingleAsync(item => item.Id == userId);
-        user.Deactivate();
+        if (DbContext.Users != null)
+        {
+            var user = await DbContext.Users.SingleAsync(item => item.Id == userId);
+            user.Deactivate();
+        }
+
         await DbContext.SaveChangesAsync();
 
         var response = await PostWithoutToken(LoginUri,

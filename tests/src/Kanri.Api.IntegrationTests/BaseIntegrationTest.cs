@@ -1,6 +1,6 @@
 using System.Net.Http.Json;
-using Microsoft.Extensions.DependencyInjection;
 using Kanri.Infrastructure.DataAccess;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Kanri.Api.IntegrationTests;
 

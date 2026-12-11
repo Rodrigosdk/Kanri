@@ -29,11 +29,11 @@ internal static class Pagination
         PagedResult<TEntity> page,
         RequestPaginationJson request,
         Func<TEntity, TResponse> map) => new()
-    {
-        Items = page.Items.Select(map).ToList(),
-        Page = request.Page,
-        PageSize = request.PageSize,
-        TotalItems = page.TotalCount,
-        TotalPages = (int)Math.Ceiling(page.TotalCount / (double)request.PageSize)
-    };
+        {
+            Items = page.Items.Select(map).ToList(),
+            Page = request.Page,
+            PageSize = request.PageSize,
+            TotalItems = page.TotalCount,
+            TotalPages = (int)Math.Ceiling(page.TotalCount / (double)request.PageSize)
+        };
 }

@@ -1,18 +1,17 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Mime;
 using System.Text;
 using System.Text.Json;
+using Kanri.Api.IntegrationTests.Support;
+using Kanri.Exception;
+using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Testing;
-using Kanri.Api.IntegrationTests.Support;
-using Kanri.Exception;
-using Kanri.Exception.Exception;
 using Shouldly;
-using Kanri.Exception.Exception.Errors;
-using System.Net.Mime;
 
 namespace Kanri.Api.IntegrationTests.Errors;
 

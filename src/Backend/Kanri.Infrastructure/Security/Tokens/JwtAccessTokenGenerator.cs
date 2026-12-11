@@ -1,9 +1,9 @@
 using System.Security.Claims;
+using Kanri.Domain.Security.Tokens;
+using Kanri.Infrastructure.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Kanri.Domain.Security.Tokens;
-using Kanri.Infrastructure.Configuration;
 
 namespace Kanri.Infrastructure.Security.Tokens;
 

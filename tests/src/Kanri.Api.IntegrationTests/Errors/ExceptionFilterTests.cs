@@ -1,12 +1,11 @@
+using Kanri.Api.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
-using Kanri.Api.Filters;
 using Shouldly;
 
 namespace Kanri.Api.IntegrationTests.Errors;
@@ -48,7 +47,7 @@ public class ExceptionFilterTests(KanriApplicationFactory factory) : IClassFixtu
     private ExceptionContext CreateContext(System.Exception exception, CancellationToken requestAborted)
     {
         var httpContext = new DefaultHttpContext
-            { RequestAborted = requestAborted, RequestServices = factory.Services };
+        { RequestAborted = requestAborted, RequestServices = factory.Services };
         var actionContext = new ActionContext(httpContext, new RouteData(), new ActionDescriptor());
         return new ExceptionContext(actionContext, []) { Exception = exception };
     }

@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Kanri.Application.Users.Login;
 using Kanri.Application.Users.Register;
 using Kanri.Communication.Requests;
 using Kanri.Communication.Responses;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Kanri.Api.Controllers;
 

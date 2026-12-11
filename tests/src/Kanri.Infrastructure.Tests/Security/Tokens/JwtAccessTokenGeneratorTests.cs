@@ -1,11 +1,10 @@
 using CommonTestUtilities.Security;
 using CommonTestUtilities.Time;
+using Kanri.Infrastructure.Configuration;
+using Kanri.Infrastructure.Security.Tokens;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Kanri.Domain.SeedWorks;
-using Kanri.Infrastructure.Configuration;
-using Kanri.Infrastructure.Security.Tokens;
 using Shouldly;
 
 namespace Kanri.Infrastructure.Tests.Security.Tokens;

@@ -1,6 +1,6 @@
 using CommonTestUtilities.Database;
-using Microsoft.EntityFrameworkCore;
 using Kanri.Infrastructure.DataAccess;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kanri.Infrastructure.Tests;
 

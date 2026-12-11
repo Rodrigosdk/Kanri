@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Localization;
-using Microsoft.AspNetCore.Mvc;
 using Kanri.Api.Converters;
 using Kanri.Api.Filters;
 using Kanri.Api.Logging;
@@ -10,8 +8,10 @@ using Kanri.Api.Security;
 using Kanri.Application;
 using Kanri.Exception;
 using Kanri.Exception.Exception.Errors;
-using Kanri.Infrastructure.DataAccess.Migrations;
 using Kanri.Infrastructure;
+using Kanri.Infrastructure.DataAccess.Migrations;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 

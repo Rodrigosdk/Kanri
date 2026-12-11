@@ -8,9 +8,8 @@ using Kanri.Communication.Requests;
 using Kanri.Domain.Validations;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
-using Shouldly;
-using Xunit.Sdk;
 using Kanri.Exception.Exception.Errors;
+using Shouldly;
 
 namespace Kanri.Application.Tests.Users.Register;
 
