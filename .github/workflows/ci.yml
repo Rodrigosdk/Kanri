@@ -2,11 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [developer]
+    branches: [main]
     paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   pull_request:
-    branches: [main, developer]
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+    branches: [main]
   workflow_call:
   workflow_dispatch:
 
@@ -17,77 +16,36 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  DOTNET_NOLOGO: true
-  DOTNET_CLI_TELEMETRY_OPTOUT: true
-  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
-  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
-
 jobs:
-  build-and-test:
-    name: Build e testes
+  qualidade:
+    name: Qualidade
+    uses: ./.github/workflows/backend-qualidade.yml
+
+  testes:
+    name: Testes
+    uses: ./.github/workflows/backend-testes.yml
+
+  cobertura:
+    name: Cobertura
+    needs: testes
+    uses: ./.github/workflows/backend-cobertura.yml
+
+  migrations:
+    name: Migrations
+    uses: ./.github/workflows/backend-migrations.yml
+
+  frontend:
+    name: Frontend
+    uses: ./.github/workflows/frontend.yml
+
+  ci:
+    name: ci
+    if: ${{ always() }}
+    needs: [qualidade, testes, cobertura, migrations, frontend]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Instalar o .NET SDK
-        uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      - name: Cache de pacotes NuGet
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.NUGET_PACKAGES }}
-          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
-          restore-keys: nuget-${{ runner.os }}-
-
-      - name: Restaurar dependências
-        run: dotnet restore Kanri.slnx
-
-      - name: Verificar pacotes vulneráveis
+      - name: Conferir o resultado das etapas
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
-          dotnet list Kanri.slnx package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
-          if grep -q "has the following vulnerable packages\|tem os seguintes pacotes vulneráveis" vulnerable.txt; then
-            echo "::error::Foram encontrados pacotes NuGet com vulnerabilidades conhecidas."
-            exit 1
-          fi
-
-      - name: Build
-        run: dotnet build Kanri.slnx --configuration Release --no-restore
-
-      - name: Testes (unitários e de integração)
-        run: >
-          dotnet test Kanri.slnx
-          --configuration Release
-          --no-build
-          --logger "trx;LogFilePrefix=results"
-          --collect "XPlat Code Coverage"
-          --results-directory TestResults
-
-      - name: Relatório de cobertura
-        if: ${{ !cancelled() }}
-        uses: danielpalme/ReportGenerator-GitHub-Action@v5
-        with:
-          reports: TestResults/**/coverage.cobertura.xml
-          targetdir: CoverageReport
-          reporttypes: MarkdownSummaryGithub;HtmlInline
-          assemblyfilters: -CommonTestUtilities
-          classfilters: -Kanri.Infrastructure.DataAccess.Migrations.*
-
-      - name: Publicar resumo da cobertura
-        if: ${{ !cancelled() && hashFiles('CoverageReport/SummaryGithub.md') != '' }}
-        run: cat CoverageReport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Anexar resultados dos testes
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-results
-          path: |
-            TestResults/**/*.trx
-            CoverageReport
-          retention-days: 14
+          echo "::error::Alguma etapa do CI falhou ou foi cancelada."
+          exit 1
