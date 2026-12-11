@@ -1,0 +1,79 @@
+# Relatório de cobertura e os dois gates: 80% em Domain+Application e
+# 80% nas linhas alteradas pelo PR (diff coverage).
+name: Backend - cobertura
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  cobertura:
+    name: Relatório e gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Instalar o .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Baixar resultados dos testes
+        uses: actions/download-artifact@v8
+        with:
+          name: test-results
+          path: TestResults
+
+      - name: Relatório de cobertura
+        uses: danielpalme/ReportGenerator-GitHub-Action@v5
+        with:
+          reports: TestResults/**/coverage.cobertura.xml
+          targetdir: CoverageReport
+          reporttypes: MarkdownSummaryGithub;HtmlInline;Cobertura
+          assemblyfilters: -CommonTestUtilities
+          classfilters: -Kanri.Infrastructure.DataAccess.Migrations.*;-*.Program
+
+      - name: Publicar resumo da cobertura
+        run: cat CoverageReport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gate de cobertura (Domain + Application)
+        uses: danielpalme/ReportGenerator-GitHub-Action@v5
+        with:
+          reports: TestResults/**/coverage.cobertura.xml
+          targetdir: CoverageGate
+          reporttypes: TextSummary
+          assemblyfilters: +Kanri.Domain;+Kanri.Application
+          customSettings: minimumCoverageThresholds:lineCoverage=80
+
+      - name: Publicar cobertura de Domain + Application
+        if: ${{ !cancelled() && hashFiles('CoverageGate/Summary.txt') != '' }}
+        run: |
+          {
+            echo "### Domain + Application"
+            grep -E "Line coverage|Branch coverage" CoverageGate/Summary.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Roda mesmo se o gate anterior falhar, para o PR mostrar os dois resultados.
+      - name: Gate de cobertura do diff
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          status=0
+          pipx run diff-cover CoverageReport/Cobertura.xml --compare-branch=origin/main --fail-under=80 \
+            --exclude "**/Migrations/**" "**/Program.cs" "**/*.Designer.cs" \
+            --markdown-report diff-coverage.md || status=$?
+          cat diff-coverage.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Anexar relatório de cobertura
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: CoverageReport
+          retention-days: 14

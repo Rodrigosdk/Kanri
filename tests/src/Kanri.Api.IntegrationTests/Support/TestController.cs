@@ -1,10 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using Microsoft.AspNetCore.Mvc;
 using Kanri.Communication.Requests;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
 using Kanri.Exception.Exception.Errors;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Kanri.Api.IntegrationTests.Support;
 

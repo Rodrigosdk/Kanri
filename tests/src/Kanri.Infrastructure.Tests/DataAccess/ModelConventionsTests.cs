@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
+using Kanri.Infrastructure.DataAccess;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Kanri.Infrastructure.DataAccess;
 using Shouldly;
 
 namespace Kanri.Infrastructure.Tests.DataAccess;

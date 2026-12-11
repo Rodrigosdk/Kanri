@@ -1,7 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using Kanri.Domain.Entities;
 using Kanri.Domain.Repositories.Users;
 using Kanri.Infrastructure.DataAccess.Mappings;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kanri.Infrastructure.DataAccess.Repositories;
 

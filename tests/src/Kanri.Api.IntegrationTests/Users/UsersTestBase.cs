@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Kanri.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Kanri.Api.IntegrationTests.Users;
 

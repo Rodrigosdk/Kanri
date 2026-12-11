@@ -5,13 +5,12 @@ using System.Text.Json;
 using CommonTestUtilities.Requests;
 using CommonTestUtilities.Security;
 using CommonTestUtilities.Time;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Options;
 using Kanri.Communication.Responses;
 using Kanri.Exception;
-using Kanri.Infrastructure.Security.Tokens;
-using Shouldly;
 using Kanri.Exception.Exception.Errors;
+using Kanri.Infrastructure.Security.Tokens;
+using Microsoft.Extensions.Options;
+using Shouldly;
 
 namespace Kanri.Api.IntegrationTests.Authentication;
 

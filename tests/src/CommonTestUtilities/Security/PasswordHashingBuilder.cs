@@ -1,5 +1,5 @@
-using Moq;
 using Kanri.Domain.Security.PasswordHashing;
+using Moq;
 
 namespace CommonTestUtilities.Security;
 

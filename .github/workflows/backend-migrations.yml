@@ -1,0 +1,33 @@
+# Gera o migration bundle (efbundle, linux-x64) usado no deploy (KNR-043).
+name: Backend - migrations
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    name: Migration bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Preparar o .NET
+        uses: ./.github/actions/preparar-dotnet
+
+      - name: Gerar o migration bundle
+        run: |
+          dotnet tool restore
+          dotnet ef migrations bundle --project src/Backend/Kanri.Infrastructure \
+            --startup-project src/Backend/Kanri.Api -r linux-x64 --self-contained -o artifacts/efbundle
+
+      - name: Anexar migration bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: efbundle
+          path: artifacts/efbundle
+          retention-days: 14

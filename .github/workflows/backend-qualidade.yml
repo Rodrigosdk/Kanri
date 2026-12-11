@@ -1,0 +1,31 @@
+# Formatação (.editorconfig) e pacotes NuGet com vulnerabilidade conhecida.
+name: Backend - qualidade
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    name: Formatação e pacotes vulneráveis
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Preparar o .NET
+        uses: ./.github/actions/preparar-dotnet
+
+      - name: Formatação
+        run: dotnet format Kanri.slnx --verify-no-changes --no-restore
+
+      - name: Verificar pacotes vulneráveis
+        run: |
+          dotnet list Kanri.slnx package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages\|tem os seguintes pacotes vulneráveis" vulnerable.txt; then
+            echo "::error::Foram encontrados pacotes NuGet com vulnerabilidades conhecidas."
+            exit 1
+          fi

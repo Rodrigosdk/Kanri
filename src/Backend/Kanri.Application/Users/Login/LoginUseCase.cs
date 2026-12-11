@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using Kanri.Application.Logging;
 using Kanri.Communication.Requests;
 using Kanri.Communication.Responses;
@@ -9,6 +8,7 @@ using Kanri.Domain.Validations;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
 using Kanri.Exception.Exception.Errors;
+using Microsoft.Extensions.Logging;
 
 namespace Kanri.Application.Users.Login;
 

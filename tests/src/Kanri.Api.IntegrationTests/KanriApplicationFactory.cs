@@ -3,6 +3,9 @@ using System.Net.Http.Headers;
 using CommonTestUtilities.Database;
 using CommonTestUtilities.Security;
 using CommonTestUtilities.Time;
+using Kanri.Api.IntegrationTests.Support;
+using Kanri.Infrastructure.Configuration;
+using Kanri.Infrastructure.Security.Tokens;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -11,9 +14,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
-using Kanri.Api.IntegrationTests.Support;
-using Kanri.Infrastructure.Configuration;
-using Kanri.Infrastructure.Security.Tokens;
 
 namespace Kanri.Api.IntegrationTests;
 

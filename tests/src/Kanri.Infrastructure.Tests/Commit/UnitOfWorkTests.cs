@@ -1,10 +1,10 @@
 using CommonTestUtilities.Entities;
-using Microsoft.EntityFrameworkCore;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
-using Kanri.Infrastructure.DataAccess;
-using Shouldly;
 using Kanri.Exception.Exception.Errors;
+using Kanri.Infrastructure.DataAccess;
+using Microsoft.EntityFrameworkCore;
+using Shouldly;
 
 namespace Kanri.Infrastructure.Tests.Commit;
 

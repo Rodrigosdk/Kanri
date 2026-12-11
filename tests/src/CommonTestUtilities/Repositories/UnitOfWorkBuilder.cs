@@ -1,5 +1,5 @@
-using Moq;
 using Kanri.Domain.Repositories;
+using Moq;
 
 namespace CommonTestUtilities.Repositories;
 

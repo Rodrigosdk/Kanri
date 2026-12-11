@@ -2,9 +2,9 @@ using CommonTestUtilities.Entities;
 using Kanri.Domain.Entities;
 using Kanri.Exception;
 using Kanri.Exception.Exception;
+using Kanri.Exception.Exception.Errors;
 using Kanri.Infrastructure.DataAccess;
 using Shouldly;
-using Kanri.Exception.Exception.Errors;
 
 namespace Kanri.Infrastructure.Tests.Users;
 

@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
-using Konscious.Security.Cryptography;
 using Kanri.Domain.Security.PasswordHashing;
+using Konscious.Security.Cryptography;
 
 namespace Kanri.Infrastructure.Security.PasswordHashing;
 

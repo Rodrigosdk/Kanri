@@ -1,7 +1,7 @@
 using CommonTestUtilities.Database;
 using CommonTestUtilities.Entities;
-using Microsoft.EntityFrameworkCore;
 using Kanri.Infrastructure.DataAccess;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
 namespace Kanri.Infrastructure.Tests.DataAccess;
@@ -41,7 +41,7 @@ public class MigrationsTests(DatabaseFixture fixture) : IClassFixture<DatabaseFi
         // Documenta a proteção do C21: o Npgsql não grava DateTime com Kind = Local em timestamptz.
         await using var dbContext = await fixture.CreateCleanDbContextAsync();
         var user = UserBuilder.Build();
-        dbContext.Users.Add(user);
+        dbContext.Users?.Add(user);
         dbContext.Entry(user).Property(u => u.CreatedAt).CurrentValue = DateTime.Now;
 
         var exception = await Should.ThrowAsync<System.Exception>(() => dbContext.SaveChangesAsync());

@@ -1,0 +1,42 @@
+# Build Release (warnings viram erro) e testes unitários e de integração
+# (Testcontainers). Publica TRX e cobertura crua para o workflow de cobertura.
+name: Backend - testes
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: Build e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Preparar o .NET
+        uses: ./.github/actions/preparar-dotnet
+
+      - name: Build
+        run: dotnet build Kanri.slnx --configuration Release --no-restore
+
+      - name: Testes (unitários e de integração)
+        run: >
+          dotnet test Kanri.slnx
+          --configuration Release
+          --no-build
+          --settings tests/coverage.runsettings
+          --logger "trx;LogFilePrefix=results"
+          --collect "XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Anexar resultados dos testes
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults
+          retention-days: 14

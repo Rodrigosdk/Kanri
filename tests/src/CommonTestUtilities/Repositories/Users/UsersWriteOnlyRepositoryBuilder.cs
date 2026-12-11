@@ -1,6 +1,6 @@
-using Moq;
 using Kanri.Domain.Entities;
 using Kanri.Domain.Repositories.Users;
+using Moq;
 
 namespace CommonTestUtilities.Repositories.Users;
 

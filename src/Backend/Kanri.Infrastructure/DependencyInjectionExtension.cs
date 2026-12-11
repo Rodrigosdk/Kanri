@@ -1,7 +1,3 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 using Kanri.Domain.Repositories;
 using Kanri.Domain.Repositories.Users;
 using Kanri.Domain.Security.PasswordHashing;
@@ -12,6 +8,10 @@ using Kanri.Infrastructure.DataAccess;
 using Kanri.Infrastructure.DataAccess.Repositories;
 using Kanri.Infrastructure.Security.PasswordHashing;
 using Kanri.Infrastructure.Security.Tokens;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace Kanri.Infrastructure;
 

@@ -3,7 +3,7 @@ version: 2
 updates:
   - package-ecosystem: nuget
     directory: /
-    target-branch: developer
+    target-branch: main
     schedule:
       interval: weekly
       day: monday
@@ -28,8 +28,8 @@ updates:
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
-    directory: /
-    target-branch: developer
+    directories: ['/', '/.github/actions/*'] # workflows e a action composta
+    target-branch: main
     schedule:
       interval: weekly
       day: monday
@@ -39,7 +39,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /docker
-    target-branch: developer
+    target-branch: main
     schedule:
       interval: weekly
       day: monday
